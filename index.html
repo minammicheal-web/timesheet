@@ -622,8 +622,30 @@ const fmtD=v=>{const d=pd(v);return sh(WD[d.getDay()])+' '+d.getDate()+' '+sh(MO
 function dfSync(inp){const b=dfOf.get(inp);if(!b)return;const v=inp.value,k=inp.dataset.mkKind;
   b.querySelector('.v').textContent=k==='month'?(okM(v)?MON[+v.slice(5,7)-1]+' '+v.slice(0,4):L.chooseM):(okD(v)?fmtD(v):(inp.dataset.ph||L.chooseD));
   b.classList.toggle('ph',!v);b.disabled=inp.disabled}
-{const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
- Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v);if(dfOf.has(this))dfSync(this)}})}
+/* ---- number fields: thousands separator while typing (100000 -> 100,000). The app still reads the plain number from .value ---- */
+const numOf=new WeakSet();
+const NUMRAW=v=>String(v==null?'':v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/٫/g,'.').replace(/[,٬\s\u00a0]/g,'');
+function numFmt(v){const r=NUMRAW(v);if(!/^-?\d*(\.\d*)?$/.test(r))return String(v==null?'':v);
+  const neg=r[0]==='-',b=neg?r.slice(1):r,i=b.indexOf('.'),ip=i<0?b:b.slice(0,i),dp=i<0?'':b.slice(i);
+  if(/^0\d/.test(ip))return r;return (neg?'-':'')+ip.replace(/\B(?=(\d{3})+(?!\d))/g,',')+dp}
+MK.numFmt=numFmt;MK.numRaw=NUMRAW;
+let VD=null;
+{const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');VD=d;
+ Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,get(){const v=d.get.call(this);if(!numOf.has(this))return v;const r=NUMRAW(v);return /^-?\d*(\.\d*)?$/.test(r)?r:v},set(v){if(numOf.has(this))v=numFmt(v);d.set.call(this,v);if(dfOf.has(this))dfSync(this)}})}
+function numInput(e){const inp=e.target;if(!numOf.has(inp))return;const raw=VD.get.call(inp),f=numFmt(raw);if(f===raw)return;
+  let pos=raw.length;try{if(inp.selectionStart!=null)pos=inp.selectionStart}catch(x){}
+  const cnt=raw.slice(0,pos).replace(/[^0-9.\-٠-٩۰-۹٫]/g,'').length;VD.set.call(inp,f);
+  let n=0,p=0;while(p<f.length&&n<cnt){if(/[0-9.\-]/.test(f[p]))n++;p++}
+  try{inp.setSelectionRange(p,p)}catch(x){}}
+function numEnhance(inp){
+  if(C.groupNum===false||numOf.has(inp)||inp.classList.contains('mk-native')||inp.hasAttribute('data-nogroup'))return;
+  const t=(inp.getAttribute('type')||'text').toLowerCase(),im=(inp.getAttribute('inputmode')||'').toLowerCase();
+  if(t!=='number'&&!(t==='text'&&(im==='numeric'||im==='decimal')))return;
+  if(inp.maxLength>0||/tel|one-time-code|cc-/.test(inp.getAttribute('autocomplete')||''))return;
+  const cur=VD.get.call(inp);
+  if(t==='number'){if(!im){const st=inp.getAttribute('step');inp.setAttribute('inputmode',st&&st!=='any'&&+st===Math.round(+st)?'numeric':'decimal')}inp.type='text';inp.setAttribute('data-mk-num','')}
+  numOf.add(inp);VD.set.call(inp,numFmt(cur));inp.addEventListener('input',numInput)}
+MK.enhanceNum=numEnhance;
 function dfEnhance(inp){if(dfOf.has(inp)||inp.classList.contains('mk-native'))return;const kind=inp.type;if(kind!=='date'&&kind!=='month')return;
   inp.dataset.mkKind=kind;const min=inp.getAttribute('min'),max=inp.getAttribute('max');inp.type='hidden';
   const b=D.createElement('button');b.type='button';b.className='mk-df';b.innerHTML='<span class="v"></span>'+IC_CAL;inp.after(b);dfOf.set(inp,b);
@@ -648,6 +670,7 @@ function decorate(root){
   if(C.autoSelect)qa('select',root.nodeType===1?root:D).forEach(ddEnhance);
   if(root.nodeType===1&&C.autoDate&&root.matches('input[type=date],input[type=month]'))dfEnhance(root);
   if(root.nodeType===1&&C.autoSelect&&root.matches('select'))ddEnhance(root);
+  qa('input',root.nodeType===1?root:D).forEach(numEnhance);if(root.nodeType===1&&root.matches('input'))numEnhance(root);
 }
 MK.decorate=decorate;
 /* tab bar end fades: class only changes when the state really changes (observers fire on every classList call) */
