@@ -207,6 +207,13 @@ body.selon main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .mk-tabs{display:flex!important;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;background:var(--mk-card)!important;
  border:1px solid var(--mk-line)!important;border-radius:26px!important;padding:6px!important;box-shadow:var(--mk-pill-shadow)!important}
 .mk-tabs::-webkit-scrollbar{display:none}
+/* soft fade at the ends of the tab bar (like Google's "Show more"): shows only on a side that has more tabs hidden */
+.mk-tabs::before,.mk-tabs::after{content:"";position:sticky;z-index:2;flex:0 0 56px;align-self:stretch;margin-block:-6px;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.mk-tabs::before{inset-inline-start:-6px;margin-inline:-6px -60px;background:linear-gradient(to right,var(--mk-card) 10%,transparent)}
+.mk-tabs::after{inset-inline-end:-6px;margin-inline:-60px -6px;background:linear-gradient(to left,var(--mk-card) 10%,transparent)}
+[dir=rtl] .mk-tabs::before,.mk-tabs[dir=rtl]::before{background:linear-gradient(to left,var(--mk-card) 10%,transparent)}
+[dir=rtl] .mk-tabs::after,.mk-tabs[dir=rtl]::after{background:linear-gradient(to right,var(--mk-card) 10%,transparent)}
+.mk-tabs.mk-fs::before,.mk-tabs.mk-fe::after{opacity:1}
 .mk-tab{position:relative;flex:0 0 auto;border:0;background:transparent;color:var(--mk-mute);padding:11px 18px;border-radius:21px!important;font-size:15px;font-weight:700;cursor:pointer;
  text-decoration:none;transition:background-color .28s,color .28s,box-shadow .28s,transform .2s}
 .mk-tab:active{transform:scale(.96)}
@@ -631,6 +638,7 @@ const GEAR='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><
 const ADD=/^\s*(\+|＋)\s*\S|^\s*(add|new)\b|^\s*(إضافة|اضافة|أضف|اضف|جديد)/i;
 function decorate(root){
   if(C.tabs)qa(C.tabs,root.nodeType===1&&root.matches(C.tabs)?root.parentNode:root).forEach(t=>cA(t,'mk-tabs'));
+  qa('.mk-tabs').forEach(tabFade);
   if(C.tab)qa(C.tab).forEach(t=>cA(t,'mk-tab'));
   if(C.gear)qa(C.gear).forEach(g=>{if(!g.classList.contains('mk-gear')){cA(g,'mk-gear','mk-hbtn');g.innerHTML=GEAR}});
   if(C.hbtns)qa(C.hbtns).forEach(g=>cA(g,'mk-hbtn'));
@@ -642,6 +650,11 @@ function decorate(root){
   if(root.nodeType===1&&C.autoSelect&&root.matches('select'))ddEnhance(root);
 }
 MK.decorate=decorate;
+/* tab bar end fades: class only changes when the state really changes (observers fire on every classList call) */
+function tabFade(t){if(t.__mkFade)return;t.__mkFade=1;
+  const up=()=>{const max=t.scrollWidth-t.clientWidth,pos=Math.abs(t.scrollLeft),s=max>2&&pos>2,e=max>2&&pos<max-2;
+    if(t.classList.contains('mk-fs')!==s)t.classList.toggle('mk-fs',s);if(t.classList.contains('mk-fe')!==e)t.classList.toggle('mk-fe',e)};
+  t.addEventListener('scroll',up,{passive:true});if(window.ResizeObserver)new ResizeObserver(up).observe(t);addEventListener('resize',up);requestAnimationFrame(up);setTimeout(up,400)}
 function titleDot(){if(!C.title)return;const t=q(C.title);if(!t)return;cA(t,'mk-title');if(!q(C.dotSel+',.mk-dot',t)&&t.textContent.trim()){const s=D.createElement('span');s.className='mk-dot';s.textContent='.';t.appendChild(s)}}
 
 /* ======================= page changes fade in ======================= */
