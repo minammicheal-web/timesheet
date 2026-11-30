@@ -364,6 +364,9 @@ html.mk-lock,html.mk-lock body{overflow:hidden!important;overscroll-behavior:non
 /* five tabs beside the add button: share the space instead of scrolling */
 :root.mk-dfab .mk-dock:not(.mk-mini) .mk-tab:not(#mk-z):not(#mk-z):not(#mk-z){min-width:0!important;flex:1 1 0!important;padding-left:0!important;padding-right:0!important}:root.mk-dfab .mk-dock:not(.mk-mini):not(#mk-z):not(#mk-z){width:calc(100vw - 34px - var(--mk-fab))!important}:root.mk-dfab .mk-dock:not(.mk-mini) .mk-tl:not(#mk-z):not(#mk-z){max-width:none!important;font-size:10.5px!important;letter-spacing:-.2px!important;overflow:visible!important;white-space:nowrap}
 :root.mk-dfab{--mk-c:0}:root.mk-dmini{--mk-fab:44px}
+/* without the add button too: five tabs share the bar's width instead of scrolling, so "More" is never half-hidden under the edge fade */
+:root:not(.mk-dfab) .mk-dock:not(.mk-mini) .mk-tab:not(#mk-z):not(#mk-z):not(#mk-z){min-width:0!important;flex:1 1 0!important;padding-left:0!important;padding-right:0!important}:root:not(.mk-dfab) .mk-dock:not(.mk-mini):not(#mk-z):not(#mk-z){width:calc(100vw - 24px)!important;max-width:560px!important}
+:root .mk-dock .mk-tl:not(#mk-z):not(#mk-z){white-space:nowrap}
 .mk-dock.mk-kb:not(#mk-z):not(#mk-z),.mk-dock.mk-ov:not(#mk-z):not(#mk-z){transform:translate(calc((50vw - 12px - 50%) * var(--mk-c,1) * var(--mk-dir,1)),140%)!important;opacity:0;pointer-events:none}
 .mk-dock.mk-tabs::before,.mk-dock.mk-tabs::after{margin-block:-6px;border-radius:999px}
 .mk-dock.mk-tabs::before{margin-inline:-6px -50px}
@@ -401,6 +404,8 @@ html.mk-lock,html.mk-lock body{overflow:hidden!important;overscroll-behavior:non
 
 /* ---------- 18 · glass add button: same line as the dock, on the other side ---------- */
 /* the add button: one white circle with a blue plus, as tall as the dock (66 → 44 when it shrinks) */
+/* a hidden + button must not be drawn under the bottom bar */
+:root .fab[hidden]:not(#mk-z):not(#mk-z):not(#mk-z),:root .fab.hide:not(#mk-z):not(#mk-z):not(#mk-z){display:none!important}
 :root.mk-has-dock .fab:not(#mk-z):not(#mk-z){position:fixed!important;top:auto!important;right:auto!important;left:auto!important;inset-inline-end:12px!important;
  bottom:calc(14px + env(safe-area-inset-bottom))!important;z-index:9!important;margin:0!important;min-height:0!important;min-width:0!important;
  width:var(--mk-fab)!important;height:var(--mk-fab)!important;display:grid!important;place-items:center!important;padding:0!important;border-radius:50%!important;
@@ -867,7 +872,8 @@ function dockFollow(ms){const end=performance.now()+(ms||420);const f=()=>{dockS
 const setV=(k,v)=>{if(R.style.getPropertyValue(k)!==v)R.style.setProperty(k,v)};
 function dockH(){if(!dockEl)return;
   setV('--mk-dir',getComputedStyle(dockEl).direction==='rtl'?'-1':'1');
-  const f=qa('.fab').find(b=>!b.hidden&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&+getComputedStyle(b).opacity>.1&&!b.classList.contains('hide'));
+  /* not by opacity: a + button that is fading in is already there (checking opacity made the bar flip back over it) */
+  const f=R.classList.contains('mk-dkb')||R.classList.contains('mk-dov')?null:qa('.fab').find(b=>!b.hidden&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&!b.classList.contains('hide'));
   if(R.classList.contains('mk-dfab')!==!!f){R.classList.toggle('mk-dfab',!!f);dockFollow(450)}
   if(f&&f!==fabSeen&&!RM.matches&&f.animate)f.animate([{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.34,1.4,.5,1)'});fabSeen=f||null}
 let fabSeen=null;
