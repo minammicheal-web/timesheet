@@ -387,7 +387,9 @@ html.mk-lock,html.mk-lock body{overflow:hidden!important;overscroll-behavior:non
 :root.mk-dfab .mk-dock:not(#mk-z):not(#mk-z){max-width:calc(100vw - 34px - var(--mk-fab))!important}
 /* five tabs beside the add button: share the space instead of scrolling */
 :root.mk-dfab .mk-dock:not(.mk-mini) .mk-tab:not(#mk-z):not(#mk-z):not(#mk-z){min-width:0!important;flex:1 1 0!important;padding-left:0!important;padding-right:0!important}:root.mk-dfab .mk-dock:not(.mk-mini):not(#mk-z):not(#mk-z){width:calc(100vw - 34px - var(--mk-fab))!important}:root.mk-dfab .mk-dock:not(.mk-mini) .mk-tl:not(#mk-z):not(#mk-z){max-width:none!important;font-size:10.5px!important;letter-spacing:-.2px!important;overflow:visible!important;white-space:nowrap}
-:root.mk-dfab{--mk-c:0}:root.mk-dmini{--mk-fab:44px}
+:root.mk-dfab{--mk-c:0}
+/* the bar grows and shrinks smoothly when the + button comes or goes (width used to jump) */
+:root .mk-dock.mk-tabs:not(#mk-z):not(#mk-z):not(#mk-z){transition:transform .38s var(--mk-ease),max-width .38s var(--mk-ease),width .38s var(--mk-ease),opacity .28s ease,padding .35s var(--mk-ease)!important}:root.mk-dmini{--mk-fab:44px}
 /* without the add button too: five tabs share the bar's width instead of scrolling, so "More" is never half-hidden under the edge fade */
 :root:not(.mk-dfab) .mk-dock:not(.mk-mini) .mk-tab:not(#mk-z):not(#mk-z):not(#mk-z){min-width:0!important;flex:1 1 0!important;padding-left:0!important;padding-right:0!important}:root:not(.mk-dfab) .mk-dock:not(.mk-mini):not(#mk-z):not(#mk-z){width:calc(100vw - 24px)!important;max-width:560px!important}
 :root .mk-dock .mk-tl:not(#mk-z):not(#mk-z){white-space:nowrap}
@@ -884,13 +886,24 @@ function dockSync(anim){if(!dockEl)return;const ind=dockInd(),on=dockTabs().find
   if(!on){setSt(ind,'opacity','0');dockOn=null;dockLast=null;return}
   setSt(ind,'opacity','1');
   const p=dockPos(on),k=tabKey(on)||on.textContent,prev=dockLast&&dockLast.k!==k?dockLast:null;dockLast={k,x:p.x,w:p.w};
-  setSt(ind,'width',p.w+'px');setSt(ind,'transform','translateX('+p.x+'px)');
-  if(anim!==false&&prev&&!RM.matches&&ind.animate){const l=Math.min(prev.x,p.x),r=Math.max(prev.x+prev.w,p.x+p.w);
-    ind.animate([{transform:'translateX('+prev.x+'px)',width:prev.w+'px'},{transform:'translateX('+l+'px)',width:(r-l)+'px',offset:.45},{transform:'translateX('+p.x+'px)',width:p.w+'px'}],
-      {duration:420,easing:'cubic-bezier(.3,.7,.2,1)'})}
+  /* move by following the tab's live position every frame, so a bar that grows or shrinks at the same time (the + button
+     coming or going) cannot leave the highlight aiming at an old spot and then jumping */
+  if(anim!==false&&prev&&!RM.matches){const st=dockCur||prev;dockTw={on:on,fx:st.x,fw:st.w,t0:performance.now()};if(!dockTwOn){dockTwOn=true;requestAnimationFrame(dockStep)}}
+  else if(!dockTw||dockTw.on!==on){dockTw=null;dockPut(ind,p.x,p.w)}
   if(dockOn!==on){dockOn=on;
     const dr=dockEl.getBoundingClientRect(),tr=on.getBoundingClientRect();
     if(tr.left<dr.left+40||tr.right>dr.right-40)dockEl.scrollBy({left:(tr.left+tr.width/2)-(dr.left+dr.width/2),behavior:RM.matches?'auto':'smooth'})}}
+let dockTw=null,dockTwOn=false,dockCur=null;
+function dockPut(ind,x,w){dockCur={x:x,w:w};setSt(ind,'width',w.toFixed(2)+'px');setSt(ind,'transform','translateX('+x.toFixed(2)+'px)')}
+function dockStep(now){
+  const tw=dockTw,ind=dockEl&&dockInd();if(!tw||!ind||!tw.on.isConnected){dockTwOn=false;dockTw=null;return}
+  const p=dockPos(tw.on),t=Math.min(1,(now-tw.t0)/420),e=1-Math.pow(1-t,3);
+  /* stretch toward the new tab first, then let go of the old side */
+  const a=Math.min(1,e/.55),b=Math.max(0,(e-.25)/.75);
+  const fr=tw.fx+tw.fw,tr=p.x+p.w,goR=p.x>=tw.fx;
+  const L=goR?tw.fx+(p.x-tw.fx)*b:tw.fx+(p.x-tw.fx)*a,R2=goR?fr+(tr-fr)*a:fr+(tr-fr)*b;
+  dockPut(ind,L,Math.max(8,R2-L));
+  if(t<1)requestAnimationFrame(dockStep);else{dockTw=null;dockTwOn=false;dockPut(ind,p.x,p.w)}}
 /* follow the indicator while the bar grows or shrinks */
 function dockFollow(ms){const end=performance.now()+(ms||420);const f=()=>{dockSync(false);if(performance.now()<end)requestAnimationFrame(f)};requestAnimationFrame(f)}
 const setV=(k,v)=>{if(R.style.getPropertyValue(k)!==v)R.style.setProperty(k,v)};
