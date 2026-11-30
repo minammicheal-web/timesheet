@@ -419,7 +419,7 @@ public class MainActivity extends Activity {
             }).start();
         }
 
-        /** Gate settings and the next days' clock state: {on, lat, lng, r, days:{date:{w,i,o,p}}}. */
+        /** Gate settings and the next days' clock state: {on, lat, lng, r, days:{date:{i,o,p}}}. */
         @JavascriptInterface
         public void setGeo(String json) {
             try { GeoFence.set(MainActivity.this, json); } catch (Exception ignored) { }

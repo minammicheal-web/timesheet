@@ -20,9 +20,8 @@ import org.json.JSONObject;
 
 /**
  * Watches one circle around the work gate. Arriving reminds you to clock in, leaving reminds
- * you to clock out. The page sends the gate and, for the next few days, whether each day is a
- * work day and whether you already clocked in or out, so the reminders stay quiet when they
- * are not needed.
+ * you to clock out, on any day. The page sends the gate and, for the next few days, whether you
+ * already clocked in or out, so the reminders stay quiet when they are not needed.
  */
 final class GeoFence {
     private static final String PREFS = "geo";
@@ -44,7 +43,7 @@ final class GeoFence {
         return hasFine(c) && c.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
-    /** Saves what the page sent: {on, lat, lng, r, days:{"yyyy-MM-dd":{w,i,o,p}}}. Re-registers when the gate changed. */
+    /** Saves what the page sent: {on, lat, lng, r, days:{"yyyy-MM-dd":{i,o,p}}}. Re-registers when the gate changed. */
     static synchronized void set(Context c, String json) {
         JSONObject o;
         try {
@@ -115,12 +114,12 @@ final class GeoFence {
         try {
             day = new JSONObject(p.getString("days", "{}")).optJSONObject(today);
         } catch (Exception ignored) { }
-        if (day == null) return; // the app was not opened for a long time; stay quiet
-        boolean work = day.optInt("w", 0) == 1, in = day.optInt("i", 0) == 1, out = day.optInt("o", 0) == 1, away = day.optInt("p", 0) == 1;
+        // No entry for today means the app was not opened for days: nothing was clocked yet.
+        boolean in = day != null && day.optInt("i", 0) == 1, out = day != null && day.optInt("o", 0) == 1, away = day != null && day.optInt("p", 0) == 1;
 
         String id, title, text;
         if (enter) {
-            if (!in && work) {
+            if (!in) { // any day, including weekends, holidays and leave days
                 id = "in"; title = "You are at work — clock in";
                 text = "You just reached the gate. Tap to open the app and clock in.";
             } else if (in && !out && away) {

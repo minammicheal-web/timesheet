@@ -1717,7 +1717,7 @@ function vHome(){
   let h='<section class="card center"><div class="muted">'+esc(dayLong(d))+'</div><div class="muted small" style="margin-top:2px">'+info+'</div>';
   const leaveToday=rec&&kind==='workday'&&['annual','casual','sick','unpaid'].includes(rec.type);
   if(leaveToday){
-    h+='<div class="timer" style="font-size:26px;margin:14px 0">'+esc(TYPE_LABEL[rec.type])+' today</div>';
+    h+='<div class="timer" style="font-size:26px;margin:14px 0">'+esc(TYPE_LABEL[rec.type])+' today</div><div><button class="link" data-a="in">Came to work anyway? Clock in</button></div>';
   }else if(!rec||!rec.in){
     h+='<div class="timer" style="font-size:30px;color:var(--muted);margin:12px 0">Not clocked in</div><button class="btn big" data-a="in">Clock in</button>';
   }else if(!rec.out){
@@ -2035,7 +2035,7 @@ function vSettings(){
     '<div id="geoinfo">'+geoInfo()+'</div>'+
     '<button class="btn ghost full" style="margin-top:12px" data-a="geohere">📍 Set the work gate to where I am now</button>'+
     msel('geor','Distance from the gate',[['75','75 m'],['100','100 m'],['150','150 m'],['200','200 m'],['300','300 m'],['500','500 m']],String(s.geoR||150))+
-    '<div class="muted small" style="margin-top:6px">Stand at the factory entrance and tap the button once. The phone may take a minute or two to notice that you arrived or left. Arriving reminds you only on work days before you clock in; leaving reminds you only if you have not clocked out.</div></section>'+
+    '<div class="muted small" style="margin-top:6px">Stand at the factory entrance and tap the button once. The phone may take a minute or two to notice that you arrived or left. Arriving reminds you any day, weekends and holidays included, if you have not clocked in yet; leaving reminds you if you have not clocked out.</div></section>'+
     '<section class="card"><h3>Support</h3><div class="menu"><button data-m3fb><span class="ic">🎧</span>Customer support — report a problem or suggest an idea<span class="go">›</span></button></div></section>'+
     '<section class="card"><h3>Data</h3><div class="muted small">Everything is stored on this phone only.</div>'+
     '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="backup">Back up</button><button class="btn ghost" data-a="restore">Restore</button></div>'+
@@ -2069,8 +2069,10 @@ function blank(d){return {date:d,type:'work',in:'',out:'',perms:[],trips:[],brea
 function clockIn(){
   const d=todayStr();let rec=S.days[d];
   if(!rec)rec=S.days[d]=blank(d);
+  const wasLeave=['annual','casual','sick','unpaid'].includes(rec.type);
+  if(wasLeave)rec.type='work'; /* came in on a leave day: the leave is given back */
   rec.in=hm(new Date());rec.out='';
-  save();render();toast('Clocked in at '+rec.in);
+  save();render();toast('Clocked in at '+rec.in+(wasLeave?' — today is a work day now, not leave':''));
 }
 const openPerm=rec=>(rec.perms||[]).find(x=>x.from&&!x.to);
 function stepOut(){
@@ -2376,15 +2378,22 @@ function doImport(){
   if(Array.isArray(p.periods))d.periods=p.periods;if(Array.isArray(p.holidays))d.holidays=p.holidays;
   if(Array.isArray(p.payslips))d.payslips=p.payslips;
   if(p.adj&&typeof p.adj==='object'){d.adj.years=p.adj.years||{};d.adj.months=p.adj.months||{};d.adj.asOf=p.adj.asOf||''}
+  if(Array.isArray(p.skipHol))d.skipHol=p.skipHol; /* holidays you deleted stay deleted */
+  if(typeof p.holLast==='number')d.holLast=p.holLast;
   if(p.settings)Object.keys(d.settings).forEach(k=>{if(p.settings[k]!==undefined)d.settings[k]=p.settings[k]});
+  Object.keys(d.days).forEach(k=>{const r=d.days[k];if(!r||typeof r!=='object')delete d.days[k];else r.date=k}); /* skip broken entries */
   S=d;save();closeModal();render();toast('Restored '+Object.keys(S.days).length+' days');
 }
 function setSetting(k,v){
   const s=S.settings;
   if(k==='remindOut'){s.remindOut=TIME.test(v)?v:''}
   else if(k==='remindIn'||k==='alarmDefault'){if(!TIME.test(v))return;s[k]=v}
-  else if(k==='start'||k==='end'){if(!TIME.test(v))return;s[k]=v}
-  else{const n=parseFloat(v);if(isNaN(n)||n<0)return;s[k]=n}
+  else if(k==='start'||k==='end'){
+    if(!TIME.test(v))return;
+    const a=k==='start'?v:s.start,b=k==='end'?v:s.end;
+    if(tm(b)<=tm(a)){toast('Finish must be after start');render();return}
+    s[k]=v}
+  else{const n=parseFloat(v);if(isNaN(n)||n<0)return;s[k]=k==='grace'?Math.min(60,Math.round(n)):n}
   save();toast('Saved');
 }
 
@@ -2670,9 +2679,8 @@ function geoDays(){
   const out={};
   for(let i=0;i<8;i++){
     const dt=new Date();dt.setHours(0,0,0,0);dt.setDate(dt.getDate()+i);
-    const d=ymd(dt),rec=S.days[d],leave=rec&&['annual','casual','sick','unpaid'].includes(rec.type);
-    const w=(kindOf(d)==='workday'&&!leave)||!!(rec&&TIME.test(rec.alarm||''));
-    out[d]={w:w?1:0,i:rec&&rec.in?1:0,o:rec&&rec.out?1:0,p:rec&&rec.in&&!rec.out&&openPerm(rec)?1:0};
+    const d=ymd(dt),rec=S.days[d];
+    out[d]={i:rec&&rec.in?1:0,o:rec&&rec.out?1:0,p:rec&&rec.in&&!rec.out&&openPerm(rec)?1:0};
   }
   return out;
 }
