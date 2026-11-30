@@ -52,6 +52,17 @@ final class Reminders {
         scheduleNext(c);
     }
 
+    /** Removes planned reminders whose id starts with the prefix (e.g. the rest of a break's reminders). */
+    static synchronized void dropIds(Context c, String prefix) {
+        JSONArray a = load(c), keep = new JSONArray();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && !o.optString("id", "").startsWith(prefix)) keep.put(o);
+        }
+        prefs(c).edit().putString(KEY, keep.toString()).apply();
+        scheduleNext(c);
+    }
+
     private static PendingIntent alarmIntent(Context c) {
         Intent i = new Intent(c, AlarmReceiver.class);
         return PendingIntent.getBroadcast(c, 4242, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -149,6 +160,7 @@ final class Reminders {
         if ("out".equals(k)) return GeoFence.t(c, "Clock out", "تسجيل انصراف");
         if ("back".equals(k)) return GeoFence.t(c, "Back in", "رجوع");
         if ("step".equals(k)) return GeoFence.t(c, "Step out", "خروج بإذن");
+        if ("endbrk".equals(k)) return GeoFence.t(c, "End break", "إنهاء الاستراحة");
         return k;
     }
 

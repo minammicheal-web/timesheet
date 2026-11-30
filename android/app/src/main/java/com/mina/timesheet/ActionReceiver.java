@@ -40,13 +40,17 @@ public class ActionReceiver extends BroadcastReceiver {
             if (!in || out) msg = GeoFence.t(c, "You are not clocked in", "مش مسجل حضور");
             else if (away) msg = GeoFence.t(c, "Already stepped out", "انت خارج بإذن فعلاً");
             else { msg = GeoFence.t(c, "Stepped out at " + time + " — tap Back in when you return", "خرجت بإذن الساعة " + time + " — دوس «رجعت» لما ترجع"); ok = true; }
+        } else if ("endbrk".equals(k)) {
+            if (!in || out) msg = GeoFence.t(c, "You are not clocked in", "مش مسجل حضور");
+            else { msg = GeoFence.t(c, "Break ended at ", "خلصت الاستراحة الساعة ") + time; ok = true; }
+            Reminders.dropIds(c, "brk-");
         } else if ("back".equals(k)) {
             if (!away) msg = GeoFence.t(c, "You are already in", "انت جوه فعلاً");
             else { msg = GeoFence.t(c, "Back in at ", "رجعت الساعة ") + time; ok = true; }
         } else return;
         if (ok) {
             add(c, k, t);
-            GeoFence.mark(c, date, k, time);
+            if (!"endbrk".equals(k)) GeoFence.mark(c, date, k, time);
             Widget.updateAll(c);
         }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
