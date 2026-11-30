@@ -2037,7 +2037,8 @@ function vSettings(){
     msel('geor','Distance from the gate',[['75','75 m'],['100','100 m'],['150','150 m'],['200','200 m'],['300','300 m'],['500','500 m']],String(s.geoR||150))+
     '<div class="muted small" style="margin-top:6px">Stand at the factory entrance and tap the button once. The phone may take a minute or two to notice that you arrived or left. Arriving reminds you any day, weekends and holidays included, if you have not clocked in yet; leaving reminds you if you have not clocked out.</div></section>'+
     '<section class="card"><h3>Support</h3><div class="menu"><button data-m3fb><span class="ic">🎧</span>Customer support — report a problem or suggest an idea<span class="go">›</span></button></div></section>'+
-    '<section class="card"><h3>Data</h3><div class="muted small">Everything is stored on this phone only.</div>'+
+    '<section class="card"><h3>Google Drive backup</h3><div id="driveinfo">'+driveInfo()+'</div></section>'+
+    '<section class="card"><h3>Data</h3><div class="muted small">Everything is stored on this phone'+(driveSt&&driveSt.on?' and backed up to your Google Drive':' only')+'.</div>'+
     '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="backup">Back up</button><button class="btn ghost" data-a="restore">Restore</button></div>'+
     '<div class="btns"><button class="btn ghost" data-a="csvall">Export all (CSV)</button><button class="btn danger" data-a="reset">Reset…</button></div></section>';
 }
@@ -2371,8 +2372,12 @@ function download(){
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Download started')}
   catch(e){toast('Download not available — use Copy')}
 }
+const backupText=()=>JSON.stringify({app:'attendance',version:1,exported:new Date().toISOString(),days:S.days,periods:S.periods,holidays:S.holidays,payslips:S.payslips,adj:S.adj,skipHol:S.skipHol,holLast:S.holLast,settings:S.settings});
 function doImport(){
   let p;try{p=JSON.parse($('#imp').value.trim())}catch(e){toast('Not a valid backup');return}
+  applyBackup(p);
+}
+function applyBackup(p){
   if(!p||!p.days||typeof p.days!=='object'){toast('Not a valid backup');return}
   const d=defaults();d.days=p.days;
   if(Array.isArray(p.periods))d.periods=p.periods;if(Array.isArray(p.holidays))d.holidays=p.holidays;
@@ -2382,7 +2387,7 @@ function doImport(){
   if(typeof p.holLast==='number')d.holLast=p.holLast;
   if(p.settings)Object.keys(d.settings).forEach(k=>{if(p.settings[k]!==undefined)d.settings[k]=p.settings[k]});
   Object.keys(d.days).forEach(k=>{const r=d.days[k];if(!r||typeof r!=='object')delete d.days[k];else r.date=k}); /* skip broken entries */
-  S=d;save();closeModal();render();toast('Restored '+Object.keys(S.days).length+' days');
+  S=d;save();closeModal();render();{const n=Object.keys(S.days).length;toast('Restored '+n+' day'+(n===1?'':'s'))};
 }
 function setSetting(k,v){
   const s=S.settings;
@@ -2665,12 +2670,63 @@ function syncNative(){
       const items=planItems();
       window.Android.setPlan(JSON.stringify(items));
       geoSync();
+      if(typeof window.Android.storeBackup==='function')window.Android.storeBackup(backupText());
       if((items.length||S.settings.geoOn)&&!askedNotif&&typeof window.Android.notifStatus==='function'&&window.Android.notifStatus()!=='granted'){
         askedNotif=true;window.Android.askNotifications();
       }
     }catch(e){}
   },400);
 }
+/* ---- Google Drive backup (Android app) ---- */
+const hasDrive=()=>hasNative()&&typeof window.Android.driveStatus==='function';
+let driveSt=null,driveBusy='';
+function driveStatus(){if(!hasDrive())return null;try{driveSt=JSON.parse(window.Android.driveStatus())}catch(e){}return driveSt}
+function driveInfo(){
+  if(!hasDrive())return '<div class="muted small">Works in the installed Android app.</div>';
+  const st=driveStatus()||{};let h='';
+  if(st.on){
+    const when=st.last?new Date(st.last):null;
+    h+='<div class="muted small">Connected as <b>'+esc(st.email||'your Google account')+'</b><br>Last backup: '+(when?esc(dayShort(ymd(when)))+' '+hm(when):'not yet')+'<br>Backs up once a day when you have internet. The newest 30 backups are kept in a “Time Sheet Backups” folder.</div>';
+    if(st.error)h+='<div class="small" style="margin-top:8px;color:var(--danger)">⚠️ '+esc(st.error)+'</div>';
+    if(driveBusy)h+='<div class="muted small" style="margin-top:8px">'+esc(driveBusy)+'</div>';
+    h+='<div class="btns" style="margin-top:12px"><button class="btn" data-a="drive" data-d="backup">Back up now</button><button class="btn ghost" data-a="drive" data-d="restore">Restore</button></div>'+
+      '<div style="margin-top:6px"><button class="link" data-a="drive" data-d="off">Disconnect</button></div>';
+  }else{
+    h+='<div class="muted small">Sign in once with your Google account and the app backs up every day to your own Google Drive, like WhatsApp. If you change or reset your phone, you can bring everything back.</div>';
+    if(st.error)h+='<div class="small" style="margin-top:8px;color:var(--danger)">⚠️ '+esc(st.error)+'</div>';
+    if(driveBusy)h+='<div class="muted small" style="margin-top:8px">'+esc(driveBusy)+'</div>';
+    h+='<button class="btn full" style="margin-top:12px" data-a="drive" data-d="connect">Sign in with Google</button>';
+  }
+  return h;
+}
+function driveRefresh(){const b=$('#driveinfo');if(b)b.innerHTML=driveInfo()}
+function driveAct(a){
+  if(!hasDrive()){toast('This works in the installed app');return}
+  if(a==='off'){ask('Stop backing up to Google Drive? Your backups already in Drive are kept.','Disconnect').then(ok=>{if(ok){driveBusy='';try{window.Android.driveDisconnect()}catch(e){}}});return}
+  if(a==='restore'){ask('Replace everything on this phone with your latest Google Drive backup?','Restore').then(ok=>{if(ok){driveBusy='Getting your latest backup…';driveRefresh();try{window.Android.driveRestore()}catch(e){}}});return}
+  try{window.Android.storeBackup(backupText())}catch(e){}
+  driveBusy=a==='connect'?'Signing in…':'Backing up…';driveRefresh();
+  try{a==='connect'?window.Android.driveConnect():window.Android.driveBackupNow()}catch(e){driveBusy='';driveRefresh()}
+}
+const isEmpty=()=>!Object.keys(S.days).length&&!S.payslips.length;
+window.onDrive=function(o){
+  if(!o)return;
+  driveBusy='';
+  if(o.type==='status'){
+    driveSt=o;
+    if(o.justConnected&&isEmpty()){driveBusy='Connected. Looking for an earlier backup…';try{window.Android.driveRestore()}catch(e){}}
+    else if(o.justConnected)toast('Connected — your first backup is done');
+    else if(o.message)toast(o.message);
+    if(view==='settings')render();else driveRefresh();
+    return;
+  }
+  if(o.type==='error'){toast(o.message||'Google Drive error');if(view==='settings')render();return}
+  if(o.type==='restore'){
+    let p;try{p=JSON.parse(o.data)}catch(e){toast('The Drive backup could not be read');driveRefresh();return}
+    applyBackup(p);if(view==='settings')render();
+  }
+};
+
 /* ---- work gate (location reminders) ---- */
 const hasGeo=()=>hasNative()&&typeof window.Android.setGeo==='function';
 let geoSt=null;
@@ -2952,8 +3008,9 @@ document.addEventListener('click',ev=>{
     case 'delper':S.periods=S.periods.filter(h=>h.id!==id);save();closeModal();render();toast('Deleted');break;
     case 'csv':{const pre=ui.month+'-';showExport('CSV – '+monthTitle(ui.month),toCsv(Object.keys(S.days).filter(d=>d.indexOf(pre)===0)),'attendance-'+ui.month+'.csv','text/csv');break}
     case 'csvall':showExport('CSV – all days',toCsv(Object.keys(S.days)),'attendance-all.csv','text/csv');break;
-    case 'backup':showExport('Backup',JSON.stringify({app:'attendance',version:1,days:S.days,periods:S.periods,holidays:S.holidays,payslips:S.payslips,adj:S.adj,settings:S.settings}),'attendance-backup.json','application/json');break;
-    case 'restore':openModal('<h3>Restore backup</h3><div class="muted small">Paste your backup text. This replaces all current data.</div><textarea id="imp" placeholder="Paste backup here"></textarea><div class="btns"><button class="btn ghost" data-a="close">Cancel</button><button class="btn" data-a="doimport">Restore</button></div>');break;
+    case 'backup':showExport('Backup',backupText(),'attendance-backup.json','application/json');break;
+    case 'drive':driveAct(t.dataset.d);break;
+    case 'restore':openModal('<h3>Restore backup</h3><div class="muted small">Choose your backup file, or paste its text. This replaces all current data.</div><label class="btn ghost full" style="margin:10px 0">Choose backup file<input type="file" id="impfile" accept=".json,application/json,text/plain" hidden></label><textarea id="imp" placeholder="…or paste the backup text here"></textarea><div class="btns"><button class="btn ghost" data-a="close">Cancel</button><button class="btn" data-a="doimport">Restore</button></div>');break;
     case 'doimport':doImport();break;
     case 'copy':copyText();break;
     case 'dl':download();break;
@@ -2965,6 +3022,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.id==='payfile'){const f=t.files;importPayslips(f);t.value='';return}
+  if(t.id==='impfile'){const f=t.files&&t.files[0];if(f){const r=new FileReader();r.onload=()=>{const a=$('#imp');if(a)a.value=String(r.result||'');doImport()};r.readAsText(f)}t.value='';return}
   if(t.dataset.set){setSetting(t.dataset.set,t.value);return}
   if(t.dataset.flag){S.settings[t.dataset.flag]=t.checked;save();toast(t.checked?'Reminders on':'Reminders off');return}
   if(t.dataset.geo){
