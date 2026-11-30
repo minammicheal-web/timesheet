@@ -493,6 +493,26 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setFullReminders(boolean on) { Reminders.setFull(MainActivity.this, on); }
+
+        @JavascriptInterface
+        public boolean fullRemindersAllowed() { return Reminders.fullAllowed(MainActivity.this); }
+
+        @JavascriptInterface
+        public void openFullScreenSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = Build.VERSION.SDK_INT >= 34
+                            ? new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.fromParts("package", getPackageName(), null))
+                            : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null));
+                    startActivity(i);
+                } catch (Exception e) {
+                    try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))); } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void geoOpenSettings() {
             runOnUiThread(() -> {
                 try {

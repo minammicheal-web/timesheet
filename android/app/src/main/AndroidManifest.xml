@@ -26,6 +26,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ReminderActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=".reminder" />
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".GeoReceiver" android:exported="false" />
         <receiver android:name=".ActionReceiver" android:exported="false" />

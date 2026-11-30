@@ -63,6 +63,16 @@ final class Reminders {
         scheduleNext(c);
     }
 
+    static boolean fullOn(Context c) { return prefs(c).getBoolean("full", true); }
+    static void setFull(Context c, boolean on) { prefs(c).edit().putBoolean("full", on).apply(); }
+
+    /** Android 14+ lets the user switch off full-screen reminders for the app. */
+    static boolean fullAllowed(Context c) {
+        if (Build.VERSION.SDK_INT < 34) return true;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        return nm == null || nm.canUseFullScreenIntent();
+    }
+
     private static PendingIntent alarmIntent(Context c) {
         Intent i = new Intent(c, AlarmReceiver.class);
         return PendingIntent.getBroadcast(c, 4242, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -216,6 +226,15 @@ final class Reminders {
             }
             int nid = o.optString("id", title).hashCode();
             String act = o.optString("act", "");
+            if (!alarm && fullOn(c) && ("in".equals(act) || "out".equals(act) || "back".equals(act))) {
+                // clock in / out reminders take the whole screen (over the lock screen too)
+                Intent fi = ReminderActivity.intent(c, title, text, act, o.optString("act2", ""), nid);
+                PendingIntent fp = PendingIntent.getActivity(c, nid & 0x7fffffff, fi, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                b.setCategory(Notification.CATEGORY_ALARM);
+                b.setFullScreenIntent(fp, true);
+                b.setContentIntent(fp);
+                if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+            }
             if (!act.isEmpty() && !alarm) {
                 b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(c, act), actionIntent(c, act, nid)).build());
                 String act2 = o.optString("act2", "");
