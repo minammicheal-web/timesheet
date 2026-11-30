@@ -226,7 +226,7 @@ final class Reminders {
             }
             int nid = o.optString("id", title).hashCode();
             String act = o.optString("act", "");
-            if (!alarm && fullOn(c) && ("in".equals(act) || "out".equals(act) || "back".equals(act))) {
+            if (!alarm && fullOn(c) && ("in".equals(act) || "out".equals(act) || "back".equals(act) || "endbrk".equals(act))) {
                 // clock in / out reminders take the whole screen (over the lock screen too)
                 Intent fi = ReminderActivity.intent(c, title, text, act, o.optString("act2", ""), nid);
                 PendingIntent fp = PendingIntent.getActivity(c, nid & 0x7fffffff, fi, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
