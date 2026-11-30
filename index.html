@@ -2254,7 +2254,7 @@ function tick(){
     if(lab)lab.textContent=kind!=='workday'?(kind==='weekend'?'Weekend work':'Holiday work'):over>=0?(over?'+'+fm(over)+' after '+schedule(d).end:'Finish time'):fm(end-b)+' to go';
   }
   const bt=$('#btimer'),ob=openBreak(rec);
-  if(bt&&ob){const s2=Math.max(0,Math.floor((Date.now()-(ob.t||Date.now()))/1000));bt.textContent=(s2>=3600?Math.floor(s2/3600)+':':'')+pad(Math.floor(s2/60)%60)+':'+pad(s2%60)}
+  if(bt&&ob){const t0=ob.t&&hm(new Date(ob.t))===ob.from?ob.t:new Date(todayStr()+'T'+ob.from+':00').getTime();const s2=Math.max(0,Math.floor((Date.now()-t0)/1000));bt.textContent=(s2>=3600?Math.floor(s2/3600)+':':'')+pad(Math.floor(s2/60)%60)+':'+pad(s2%60)}
 }
 setInterval(tick,500);
 
@@ -2328,7 +2328,7 @@ function openDay(date,opts){
   renderDay();
 }
 function clean(d){
-  const r={date:d.date,type:d.type,in:d.in||'',out:d.out||'',perms:d.perms.filter(x=>x.from||x.to),trips:d.trips.filter(x=>x.from||x.to),breaks:(d.breaks||[]).filter(x=>x.from||x.to).map(x=>x.t&&!x.to?{from:x.from,to:'',t:x.t}:{from:x.from,to:x.to}),holidayMode:d.holidayMode||'ot',note:(d.note||'').trim()};
+  const r={date:d.date,type:d.type,in:d.in||'',out:d.out||'',perms:d.perms.filter(x=>x.from||x.to),trips:d.trips.filter(x=>x.from||x.to),breaks:(d.breaks||[]).filter(x=>x.from||x.to).map(x=>!x.to&&x.from?(x.t&&hm(new Date(x.t))===x.from?{from:x.from,to:'',t:x.t}:{from:x.from,to:'',t:new Date(d.date+'T'+x.from+':00').getTime()}):{from:x.from,to:x.to}),holidayMode:d.holidayMode||'ot',note:(d.note||'').trim()};
   if(d.date>=todayStr()&&TIME.test(d.alarm||''))r.alarm=d.alarm;
   if(d.otPlan)r.otPlan=d.otPlan;
   return r;
