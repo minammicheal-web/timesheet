@@ -28,22 +28,22 @@ public class ActionReceiver extends BroadcastReceiver {
         JSONObject d = GeoFence.day(c, date);
         boolean in = d.optInt("i", 0) == 1, out = d.optInt("o", 0) == 1, away = d.optInt("p", 0) == 1;
         String msg;
+        boolean ok = false;
         if ("in".equals(k)) {
-            if (in) msg = "Already clocked in at " + d.optString("it", "");
-            else msg = "Clocked in at " + time;
+            if (in) msg = GeoFence.t(c, "Already clocked in at ", "مسجل حضور من ") + d.optString("it", "");
+            else { msg = GeoFence.t(c, "Clocked in at ", "حضور الساعة ") + time; ok = true; }
         } else if ("out".equals(k)) {
-            if (!in) msg = "You are not clocked in today";
-            else if (out) msg = "Already clocked out at " + d.optString("ot", "");
-            else msg = "Clocked out at " + time;
+            if (!in) msg = GeoFence.t(c, "You are not clocked in today", "مش مسجل حضور النهارده");
+            else if (out) msg = GeoFence.t(c, "Already clocked out at ", "مسجل انصراف من ") + d.optString("ot", "");
+            else { msg = GeoFence.t(c, "Clocked out at ", "انصراف الساعة ") + time; ok = true; }
         } else if ("step".equals(k)) {
-            if (!in || out) msg = "You are not clocked in";
-            else if (away) msg = "Already stepped out";
-            else msg = "Stepped out at " + time + " — tap Back in when you return";
+            if (!in || out) msg = GeoFence.t(c, "You are not clocked in", "مش مسجل حضور");
+            else if (away) msg = GeoFence.t(c, "Already stepped out", "انت خارج بإذن فعلاً");
+            else { msg = GeoFence.t(c, "Stepped out at " + time + " — tap Back in when you return", "خرجت بإذن الساعة " + time + " — دوس «رجعت» لما ترجع"); ok = true; }
         } else if ("back".equals(k)) {
-            if (!away) msg = "You are already in";
-            else msg = "Back in at " + time;
+            if (!away) msg = GeoFence.t(c, "You are already in", "انت جوه فعلاً");
+            else { msg = GeoFence.t(c, "Back in at ", "رجعت الساعة ") + time; ok = true; }
         } else return;
-        boolean ok = msg.startsWith("Clocked") || msg.startsWith("Stepped") || msg.startsWith("Back in");
         if (ok) {
             add(c, k, t);
             GeoFence.mark(c, date, k, time);

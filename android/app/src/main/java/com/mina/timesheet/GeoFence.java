@@ -55,6 +55,7 @@ final class GeoFence {
         double lat = o.optDouble("lat", Double.NaN), lng = o.optDouble("lng", Double.NaN);
         float r = (float) o.optDouble("r", 150);
         JSONObject days = o.optJSONObject("days");
+        prefs(c).edit().putBoolean("ar", "ar".equals(o.optString("lang"))).apply();
         String key = on && !Double.isNaN(lat) && !Double.isNaN(lng) ? lat + "," + lng + "," + r : "";
         SharedPreferences p = prefs(c);
         boolean changed = !key.equals(p.getString("key", "")) || p.getBoolean("bg", false) != hasBackground(c);
@@ -100,6 +101,12 @@ final class GeoFence {
             // no Google Play services, or location is off: tried again next time the app opens
         }
     }
+
+    /** The app's language is Arabic. */
+    static boolean ar(Context c) { return prefs(c).getBoolean("ar", false); }
+
+    /** English or Arabic, following the app's language. */
+    static String t(Context c, String en, String ar) { return ar(c) ? ar : en; }
 
     static String today() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
     static String nowHm(long t) { return new SimpleDateFormat("HH:mm", Locale.US).format(new Date(t)); }
@@ -176,16 +183,16 @@ final class GeoFence {
         String id, title, text, act;
         if (enter) {
             if (!in) { // any day, including weekends, holidays and leave days
-                id = "in"; act = "in"; title = "You are at work — clock in";
-                text = "You just reached the gate. Tap Clock in, or open the app.";
+                id = "in"; act = "in"; title = t(c, "You are at work — clock in", "وصلت الشغل — سجل حضورك");
+                text = t(c, "You just reached the gate. Tap Clock in, or open the app.", "لسه واصل البوابة. دوس «تسجيل حضور» أو افتح التطبيق.");
             } else if (in && !out && away) {
-                id = "back"; act = "back"; title = "Back at work — tap Back in";
-                text = "You stepped out earlier. Tap Back in to record that you are back.";
+                id = "back"; act = "back"; title = t(c, "Back at work — tap Back in", "رجعت الشغل — دوس «رجوع»");
+                text = t(c, "You stepped out earlier. Tap Back in to record that you are back.", "كنت خرجت بإذن. دوس «رجوع» عشان يتسجل رجوعك.");
             } else return;
         } else {
             if (!(in && !out && !away)) return;
-            id = "out"; act = "out"; title = "Leaving work — clock out";
-            text = "You just passed the gate. Tap Clock out — or Step out if you are coming back.";
+            id = "out"; act = "out"; title = t(c, "Leaving work — clock out", "خارج من الشغل — سجل انصرافك");
+            text = t(c, "You just passed the gate. Tap Clock out — or Step out if you are coming back.", "لسه معدّي البوابة. دوس «تسجيل انصراف»، أو «خروج بإذن» لو راجع.");
         }
         long now = System.currentTimeMillis();
         if (now - p.getLong("last-" + id, 0) < COOLDOWN) return;

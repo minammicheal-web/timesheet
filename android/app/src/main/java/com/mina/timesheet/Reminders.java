@@ -144,11 +144,11 @@ final class Reminders {
         nm.createNotificationChannel(st);
     }
 
-    static String actLabel(String k) {
-        if ("in".equals(k)) return "Clock in";
-        if ("out".equals(k)) return "Clock out";
-        if ("back".equals(k)) return "Back in";
-        if ("step".equals(k)) return "Step out";
+    static String actLabel(Context c, String k) {
+        if ("in".equals(k)) return GeoFence.t(c, "Clock in", "تسجيل حضور");
+        if ("out".equals(k)) return GeoFence.t(c, "Clock out", "تسجيل انصراف");
+        if ("back".equals(k)) return GeoFence.t(c, "Back in", "رجوع");
+        if ("step".equals(k)) return GeoFence.t(c, "Step out", "خروج بإذن");
         return k;
     }
 
@@ -205,9 +205,9 @@ final class Reminders {
             int nid = o.optString("id", title).hashCode();
             String act = o.optString("act", "");
             if (!act.isEmpty() && !alarm) {
-                b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(act), actionIntent(c, act, nid)).build());
+                b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(c, act), actionIntent(c, act, nid)).build());
                 String act2 = o.optString("act2", "");
-                if (!act2.isEmpty()) b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(act2), actionIntent(c, act2, nid)).build());
+                if (!act2.isEmpty()) b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(c, act2), actionIntent(c, act2, nid)).build());
             }
             Notification n = b.build();
             if (alarm) n.flags |= Notification.FLAG_INSISTENT; // keep ringing until dismissed

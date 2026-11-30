@@ -46,23 +46,24 @@ public class Widget extends AppWidgetProvider {
         JSONObject d = GeoFence.day(c, GeoFence.today());
         boolean in = d.optInt("i", 0) == 1, out = d.optInt("o", 0) == 1, away = d.optInt("p", 0) == 1;
         String it = d.optString("it", ""), ot = d.optString("ot", "");
-        v.setTextViewText(R.id.w_date, new SimpleDateFormat("EEE d MMM", Locale.US).format(new Date()));
+        v.setTextViewText(R.id.w_date, new SimpleDateFormat("EEE d MMM", GeoFence.ar(c) ? new Locale("ar", "EG") : Locale.US).format(new Date()));
         String btn = null, act = null;
         if (!in) {
-            v.setTextViewText(R.id.w_status, "Not clocked in");
+            v.setTextViewText(R.id.w_status, GeoFence.t(c, "Not clocked in", "مش مسجل حضور"));
             v.setViewVisibility(R.id.w_timer, View.GONE);
-            btn = "Clock in"; act = "in";
+            btn = Reminders.actLabel(c, "in"); act = "in";
         } else if (!out) {
-            v.setTextViewText(R.id.w_status, away ? "Stepped out" : "Clocked in at " + it);
+            v.setTextViewText(R.id.w_status, away ? GeoFence.t(c, "Stepped out", "خارج بإذن") : GeoFence.t(c, "Clocked in at ", "حضور الساعة ") + it);
             long start = millisToday(it);
             if (start > 0) {
                 long base = SystemClock.elapsedRealtime() - Math.max(0, System.currentTimeMillis() - start);
                 v.setChronometer(R.id.w_timer, base, null, true);
                 v.setViewVisibility(R.id.w_timer, View.VISIBLE);
             } else v.setViewVisibility(R.id.w_timer, View.GONE);
-            if (away) { btn = "Back in"; act = "back"; } else { btn = "Clock out"; act = "out"; }
+            if (away) { act = "back"; } else { act = "out"; }
+            btn = Reminders.actLabel(c, act);
         } else {
-            v.setTextViewText(R.id.w_status, "Done for today · " + it + " – " + ot);
+            v.setTextViewText(R.id.w_status, GeoFence.t(c, "Done for today · ", "خلصت النهارده · ") + it + " – " + ot);
             v.setViewVisibility(R.id.w_timer, View.GONE);
         }
         if (act != null) {
