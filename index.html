@@ -58,6 +58,7 @@ textarea{min-height:140px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
 .btns{display:flex;gap:10px;margin-top:16px}.btns .btn{flex:1}
 .link{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .timer{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -1455,7 +1456,7 @@ const monthTitle=ym=>{const p=ym.split('-');return MONTHS[+p[1]-1]+' '+p[0]};
 /* ================= data ================= */
 const KEY='attendance.v1';
 let mem=null;
-function defaults(){return {days:{},periods:[],holidays:[],payslips:[],skipHol:[],holLast:0,adj:{years:{},months:{},asOf:''},settings:{theme:'auto',start:'08:30',end:'17:30',workDays:[0,1,2,3,4],annual:21,casual:6,sick:90,permHours:2,grace:10,remindOn:true,remindIn:'08:15',remindOut:'',alarmDefault:'06:15',geoOn:false,geoLat:null,geoLng:null,geoAcc:0,geoR:150}}}
+function defaults(){return {days:{},periods:[],holidays:[],payslips:[],skipHol:[],holLast:0,adj:{years:{},months:{},asOf:''},settings:{theme:'auto',start:'08:30',end:'17:30',workDays:[0,1,2,3,4],annual:21,casual:6,sick:90,permHours:2,grace:10,remindOn:true,remindIn:'08:15',remindOut:'',alarmDefault:'06:15',geoOn:false,geoLat:null,geoLng:null,geoAcc:0,geoR:150,salary:0,dayHours:8,otRateW:1.35,otRateE:2,otRateH:2,name:''}}}
 function load(){
   const d=defaults();let raw=null;
   try{raw=localStorage.getItem(KEY)}catch(e){raw=mem}
@@ -1615,6 +1616,16 @@ function yearStats(y){
   s.sickAllow=S.settings.sick+s.adjSick;s.sickLeft=s.sickAllow-s.sickUsed;
   return s;
 }
+
+/* Money estimate for a month from your salary settings, or null when no salary is set. */
+function moneyOf(st){
+  const s=S.settings,sal=+s.salary||0;if(sal<=0)return null;
+  const day=sal/30,hour=day/Math.max(1,+s.dayHours||8);
+  const otW=st.otWork*hour*(+s.otRateW||0),otE=st.otWeekend*hour*(+s.otRateE||0),otH=st.otHoliday*hour*(+s.otRateH||0);
+  const late=st.deduct/60*hour,unpaid=st.unpaid*day;
+  return {day,hour,otW,otE,otH,ot:otW+otE+otH,late,unpaid,ded:late+unpaid,net:otW+otE+otH-late-unpaid};
+}
+const egp=n=>Math.round(n).toLocaleString('en-US')+' EGP';
 
 /* ================= ui plumbing ================= */
 let view='home';
@@ -1986,8 +1997,63 @@ function vReport(){
     '<div class="line"><span>Leave taken</span><b>'+(leaveTxt.join(', ')||'None')+'</b></div>'+
     '<div class="line"><span>Business trip time</span><b>'+fm(st.trips)+'</b></div>'+
     '<div class="line"><span>Workdays with no record</span><b style="color:'+(st.missing.length?'var(--warn)':'inherit')+'">'+st.missing.length+'</b></div></section>'+
-   '<button class="btn full" data-a="csv">Export month (CSV)</button>';
+   moneyCard(st)+
+   '<button class="btn full" data-a="pdf">📄 Monthly report (PDF)</button>'+
+   '<button class="btn ghost full" style="margin-top:10px" data-a="csv">Export month (CSV)</button>';
   return h;
+}
+
+function moneyCard(st){
+  const m=moneyOf(st);
+  if(!m)return '<section class="card"><h4>Money</h4><div class="muted small">Add your basic salary in Settings to see what this month\'s overtime and deductions are worth.</div><button class="btn ghost full" style="margin-top:10px" data-go="settings">Open Settings</button></section>';
+  let h='<section class="card"><h4>Money (estimate)</h4>';
+  if(st.ot){
+    h+='<div class="line"><span>Overtime pay</span><b style="color:var(--ok,#15803d)">+'+egp(m.ot)+'</b></div>'+
+      '<div class="muted small">'+[st.otWork?'Weekdays '+st.otWork+'h × '+S.settings.otRateW:'',st.otWeekend?'Weekends '+st.otWeekend+'h × '+S.settings.otRateE:'',st.otHoliday?'Holidays '+st.otHoliday+'h × '+S.settings.otRateH:''].filter(Boolean).join(' · ')+'</div>';
+  }
+  if(m.late)h+='<div class="line"><span>Late / early over your allowance ('+fm(st.deduct)+')</span><b style="color:var(--danger-fg)">−'+egp(m.late)+'</b></div>';
+  if(m.unpaid)h+='<div class="line"><span>Unpaid leave ('+fd(st.unpaid)+' day'+(st.unpaid===1?'':'s')+')</span><b style="color:var(--danger-fg)">−'+egp(m.unpaid)+'</b></div>';
+  if(!st.ot&&!m.ded)h+='<div class="muted small">No overtime and no deductions this month.</div>';
+  else h+='<div class="line t"><span><b>Effect on your salary</b></span><b>'+(m.net>=0?'+':'−')+egp(Math.abs(m.net))+'</b></div>';
+  h+='<div class="muted small" style="margin-top:6px">Hour = salary ÷ 30 ÷ '+(+S.settings.dayHours||8)+' = '+egp(m.hour)+'. Your company\'s rules may differ — compare with your payslip.</div></section>';
+  return h;
+}
+
+/* ---- monthly report as a printable page (saved as PDF on the phone) ---- */
+function reportHtml(ym){
+  const st=monthStats(ym),m=moneyOf(st),ys=yearStats(+ym.slice(0,4)),nm=(S.settings.name||'').trim();
+  const row=(a,b)=>'<tr><td>'+a+'</td><td class="n">'+b+'</td></tr>';
+  let h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Attendance '+esc(monthTitle(ym))+'</title><style>'+
+    '@page{size:A4;margin:14mm}body{font:11pt system-ui,Roboto,Arial,sans-serif;color:#0a1a33;margin:0}h1{font-size:18pt;margin:0}h2{font-size:12pt;margin:18px 0 6px;color:#0d3b8c}'+
+    '.sub{color:#55647c;margin:2px 0 10px}.grid{display:flex;gap:16px}.grid>div{flex:1}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e0e6ef;padding:4px 6px;text-align:left;font-size:10pt}'+
+    'th{background:#eef3fb;font-weight:600}.n{text-align:right;white-space:nowrap}.days td,.days th{font-size:9pt;padding:3px 4px}.off td{color:#8a97ab}.bad{color:#b91c1c}.ok{color:#15803d}.foot{margin-top:16px;color:#8a97ab;font-size:8.5pt}'+
+    '</style></head><body>';
+  h+='<h1>Attendance report — '+esc(monthTitle(ym))+'</h1><div class="sub">'+(nm?esc(nm)+' · ':'')+'Working hours '+esc(S.settings.start)+' – '+esc(S.settings.end)+'</div>';
+  h+='<div class="grid"><div><h2>Late, early &amp; permissions</h2><table>'+
+    row('Late coming ('+st.lateDays+' day'+(st.lateDays===1?'':'s')+')',fm(st.late))+row('Early leaving ('+st.earlyDays+' day'+(st.earlyDays===1?'':'s')+')',fm(st.early))+row('Permissions',fm(st.perm))+
+    row('<b>Total</b> (allowance '+fm(st.free)+')','<b>'+fm(st.used)+'</b>')+row('Deduction time','<span class="'+(st.deduct?'bad':'')+'">'+fm(st.deduct)+'</span>')+'</table></div>';
+  h+='<div><h2>Overtime &amp; leave</h2><table>'+row('Overtime — weekdays',st.otWork+'h')+row('Overtime — weekends',st.otWeekend+'h')+row('Overtime — holidays',st.otHoliday+'h')+
+    row('<b>Total overtime</b>','<b>'+st.ot+'h</b>')+row('Leave taken',[st.annual?fd(st.annual)+' annual':'',st.casual?fd(st.casual)+' casual':'',st.half?fd(st.half)+' half':'',st.sick?fd(st.sick)+' sick':'',st.unpaid?fd(st.unpaid)+' unpaid':''].filter(Boolean).join(', ')||'None')+
+    row('Workdays with no record',st.missing.length)+'</table></div></div>';
+  if(m)h+='<h2>Money (estimate)</h2><table>'+row('Overtime pay','<span class="ok">+'+egp(m.ot)+'</span>')+row('Late / early deduction',(m.late?'<span class="bad">−'+egp(m.late)+'</span>':'0 EGP'))+
+    row('Unpaid leave',(m.unpaid?'<span class="bad">−'+egp(m.unpaid)+'</span>':'0 EGP'))+row('<b>Effect on salary</b>','<b>'+(m.net>=0?'+':'−')+egp(Math.abs(m.net))+'</b>')+'</table>';
+  h+='<h2>Balances for '+ym.slice(0,4)+'</h2><table>'+row('Annual days left',fd(ys.left))+row('Casual days left',fd(ys.casualLeft))+row('Sick days left',fd(ys.sickLeft))+'</table>';
+  h+='<h2>Day by day</h2><table class="days"><tr><th>Date</th><th>Type</th><th>In</th><th>Out</th><th class="n">Late</th><th class="n">Early</th><th class="n">Perm.</th><th class="n">OT</th><th>Note</th></tr>';
+  st.rows.forEach(r=>{
+    const rec=r.rec,c=r.c,lab=r.kind==='weekend'?'Weekend':r.kind==='holiday'?(holidayOf(r.d).name||'Holiday'):rec?TYPE_LABEL[c.type]:(r.d<todayStr()?'No record':'');
+    if(!rec){h+='<tr class="off"><td>'+esc(dayShort(r.d))+'</td><td colspan="8">'+esc(lab)+'</td></tr>';return}
+    h+='<tr><td>'+esc(dayShort(r.d))+'</td><td>'+esc(r.kind==='workday'?lab:lab+' (worked)')+'</td><td>'+esc(rec.in||'')+'</td><td>'+esc(rec.out||'')+'</td>'+
+      '<td class="n'+(c.late?' bad':'')+'">'+(c.late?fm(c.late):'')+'</td><td class="n'+(c.early?' bad':'')+'">'+(c.early?fm(c.early):'')+'</td><td class="n">'+(c.perm?fm(c.perm):'')+'</td><td class="n">'+(c.ot?c.ot+'h':'')+'</td><td>'+esc(rec.note||'')+'</td></tr>';
+  });
+  h+='</table><div class="foot">Made with Time Sheet on '+esc(dayShort(todayStr()))+'</div></body></html>';
+  return h;
+}
+function printReport(){
+  const html=reportHtml(ui.month),title='Attendance '+monthTitle(ui.month);
+  if(hasNative()&&typeof window.Android.printHtml==='function'){try{window.Android.printHtml(title,html);return}catch(e){}}
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);
+  f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();
+  setTimeout(()=>{try{f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),1000)},300);
 }
 
 function vSetup(){
@@ -2023,6 +2089,14 @@ function vSettings(){
     '<label>Permission (hours/month)<input type="number" step="0.5" min="0" data-set="permHours" value="'+s.permHours+'"></label></div>'+
     '<label>Grace for late / early (minutes)<input type="number" step="1" min="0" max="60" data-set="grace" value="'+s.grace+'"></label>'+
     '<div class="muted small" style="margin-top:6px">Arriving late or leaving early by up to this many minutes is accepted. Beyond it, the full time counts, rounded up to 30 minutes.</div></section>'+
+    '<section class="card"><h3>Salary</h3><label>Your name (for the PDF report)<input data-txt="name" maxlength="40" value="'+esc(s.name||'')+'"></label>'+
+    '<div class="two"><label>Basic monthly salary (EGP)<input type="number" min="0" step="1" data-set="salary" value="'+(+s.salary||'')+'" placeholder="0"></label>'+
+    '<label>Paid hours in a day<input type="number" min="1" max="24" step="0.5" data-set="dayHours" value="'+s.dayHours+'"></label></div>'+
+    (lastBasic()&&+s.salary!==Math.round(lastBasic())?'<button class="btn ghost full" style="margin-top:10px" data-a="paysal">Use basic salary from my latest payslip ('+egp(lastBasic())+')</button>':'')+
+    '<label>Overtime pay rate</label><div class="three"><label>Weekdays ×<input type="number" min="0" step="0.05" data-set="otRateW" value="'+s.otRateW+'"></label>'+
+    '<label>Weekends ×<input type="number" min="0" step="0.05" data-set="otRateE" value="'+s.otRateE+'"></label>'+
+    '<label>Holidays ×<input type="number" min="0" step="0.05" data-set="otRateH" value="'+s.otRateH+'"></label></div>'+
+    '<div class="muted small" style="margin-top:6px">Used to show what overtime and deductions are worth in the Monthly Report. One hour = salary ÷ 30 ÷ paid hours. Change the rates to match your company.</div></section>'+
     '<section class="card"><h3>Reminders &amp; alarms</h3>'+
     '<label class="chkline"><input type="checkbox" data-flag="remindOn"'+(s.remindOn?' checked':'')+'> Daily clock in / clock out reminders</label>'+
     '<div class="two"><label>Morning reminder<input type="time" data-set="remindIn" value="'+esc(s.remindIn)+'"></label>'+
@@ -2574,6 +2648,7 @@ function vPay(){
   });
   return h+'</section>';
 }
+const lastBasic=()=>{const l=S.payslips.slice().sort((a,b)=>a.month<b.month?1:-1);for(const p of l){const b=sumBy(p.earn,isBasic);if(b>0)return b}return 0};
 function payLines(items){
   const v=items.filter(x=>x.amount!==0);
   if(!v.length)return '<div class="muted small">None</div>';
@@ -2595,7 +2670,8 @@ function payCompare(p){
   h+='<div class="line" style="padding-bottom:0"><b>Overtime</b>'+vTag(v1)+'</div>'+
     '<div class="line" style="padding:2px 0"><span class="muted small">Payslip paid</span><span>'+m2(otPaid)+'</span></div>'+
     '<div class="line" style="padding:2px 0"><span class="muted small">App counted</span><span>'+hrs+'h (weekdays '+st.otWork+', weekends '+st.otWeekend+', holidays '+st.otHoliday+')</span></div>'+
-    (otPaid>0&&hrs>0?'<div class="line" style="padding:2px 0"><span class="muted small">Average paid per hour</span><span>'+m2(otPaid/hrs)+'</span></div>':'');
+    (otPaid>0&&hrs>0?'<div class="line" style="padding:2px 0"><span class="muted small">Average paid per hour</span><span>'+m2(otPaid/hrs)+'</span></div>':'')+
+    (moneyOf(st)&&hrs>0?'<div class="line" style="padding:2px 0"><span class="muted small">App estimate from your salary</span><span>'+m2(moneyOf(st).ot)+'</span></div>':'');
   const abs=sumBy(p.ded,isAbs),unp=sumBy(p.ded,isUnpaid),sick=sumBy(p.ded,isSickL);
   const appDed=st.unpaid>0||st.deduct>0||st.missing.length>0;
   const v2=verdict(abs+unp,appDed);
@@ -3035,6 +3111,8 @@ document.addEventListener('click',ev=>{
     case 'msopen':{const box=t.closest('.ms');if(msBox===box)closeMs();else openMs(box);break}
     case 'mspick':{const box=msBox;if(!box)break;const sid=box.dataset.ms,v=t.dataset.v;closeMs();applySelect(sid,v);break}
     case 'geohere':geoHere();break;
+    case 'pdf':printReport();break;
+    case 'paysal':{const b=lastBasic();if(b){S.settings.salary=Math.round(b);save();render();toast('Salary set to '+egp(b))}break}
     case 'gateuse':gatePick(t.dataset.i,true);break;
     case 'gateno':gatePick(t.dataset.i,false);break;
     case 'geobg':ev.preventDefault();geoAskBg();break;
@@ -3110,6 +3188,7 @@ document.addEventListener('change',ev=>{
   if(t.id==='payfile'){const f=t.files;importPayslips(f);t.value='';return}
   if(t.id==='impfile'){const f=t.files&&t.files[0];if(f){const r=new FileReader();r.onload=()=>{const a=$('#imp');if(a)a.value=String(r.result||'');doImport()};r.readAsText(f)}t.value='';return}
   if(t.dataset.set){setSetting(t.dataset.set,t.value);return}
+  if(t.dataset.txt){S.settings[t.dataset.txt]=t.value.trim().slice(0,40);save();toast('Saved');return}
   if(t.dataset.flag){S.settings[t.dataset.flag]=t.checked;save();toast(t.checked?'Reminders on':'Reminders off');return}
   if(t.dataset.geo){
     S.settings.geoOn=t.checked;save();geoRefresh();

@@ -211,6 +211,30 @@ public class MainActivity extends Activity {
         }
     }
 
+    private WebView printView; // kept until printing has finished
+
+    /** Opens the Android print screen for a page, where "Save as PDF" makes the file. */
+    private void printPage(String title, String html) {
+        runOnUiThread(() -> {
+            final WebView pv = new WebView(this);
+            printView = pv;
+            pv.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView v, String url) {
+                    try {
+                        android.print.PrintManager pm = (android.print.PrintManager) getSystemService(PRINT_SERVICE);
+                        String job = title.replaceAll("[^\\p{L}\\p{N} _-]", "").trim();
+                        if (job.isEmpty()) job = "Time Sheet report";
+                        android.print.PrintAttributes attrs = new android.print.PrintAttributes.Builder()
+                                .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4).build();
+                        pm.print(job, v.createPrintDocumentAdapter(job), attrs);
+                    } catch (Exception ignored) { }
+                }
+            });
+            pv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+        });
+    }
+
     /** Asks the page to pick up clock actions pressed on a notification or the widget. */
     void pokeActions() {
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.onNativeActions&&window.onNativeActions()", null); });
@@ -435,6 +459,9 @@ public class MainActivity extends Activity {
         /** Clock actions pressed outside the app, oldest first: [{k:'in'|'out'|'step'|'back', t}]. */
         @JavascriptInterface
         public String takeActions() { return ActionReceiver.take(MainActivity.this); }
+
+        @JavascriptInterface
+        public void printHtml(String title, String html) { printPage(title, html); }
 
         @JavascriptInterface
         public String gateLog() { return GeoFence.gateLog(MainActivity.this); }
