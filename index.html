@@ -59,6 +59,16 @@ textarea{min-height:140px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
 .link{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin:0 0 12px}.seg button{flex:1;border:0;background:none;color:var(--text);font:inherit;font-weight:600;padding:8px;border-radius:999px;cursor:pointer}.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal .wd{font-size:11px;color:var(--muted);text-align:center;padding:2px 0 4px;font-weight:600}
+.cal-d{aspect-ratio:1/1.12;border:0;border-radius:12px;background:var(--soft);color:var(--text);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0;position:relative}
+.cal-d b{font-size:15px}.cal-d i{width:7px;height:7px;border-radius:50%;background:transparent;display:block}
+.cal-d.off{background:transparent;color:var(--muted)}.cal-d.pad{visibility:hidden}.cal-d.today{outline:2px solid var(--accent);outline-offset:-2px}
+.cal-d.k-ok i{background:var(--accent)}.cal-d.k-bad{background:var(--danger-soft)}.cal-d.k-bad i{background:var(--danger)}.cal-d.k-leave{background:rgba(124,58,237,.15)}.cal-d.k-leave i{background:#7c3aed}
+.cal-d.k-ot i{background:var(--ok)}.cal-d.k-miss{background:var(--warn-soft)}.cal-d.k-miss i{background:var(--warn)}.cal-d.picked{outline:3px solid var(--accent);outline-offset:-3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;border-radius:50%;display:block}
+.ring{position:relative;width:224px;height:224px;margin:10px auto 4px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .rbg{stroke:var(--soft)}.ring .rfg{stroke:var(--accent);transition:stroke-dashoffset .6s}.ring.over .rfg{stroke:var(--ok)}.ring .rin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ring .timer{font-size:34px}
 .timer{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -1625,6 +1635,7 @@ function moneyOf(st){
   const late=st.deduct/60*hour,unpaid=st.unpaid*day;
   return {day,hour,otW,otE,otH,ot:otW+otE+otH,late,unpaid,ded:late+unpaid,net:otW+otE+otH-late-unpaid};
 }
+const prefGet=k=>{try{return localStorage.getItem('ts.'+k)}catch(e){return null}},prefSet=(k,v)=>{try{localStorage.setItem('ts.'+k,v)}catch(e){}};
 const egp=n=>Math.round(n).toLocaleString('en-US')+' EGP';
 
 /* ================= ui plumbing ================= */
@@ -1733,7 +1744,8 @@ function vHome(){
     h+='<div class="timer" style="font-size:30px;color:var(--muted);margin:12px 0">Not clocked in</div><button class="btn big" data-a="in">Clock in</button>';
   }else if(!rec.out){
     const op=openPerm(rec);
-    h+='<div class="timer" id="timer">00:00:00</div><div class="muted">Clocked in at '+rec.in+(op?' · out since '+op.from:'')+'</div>';
+    h+='<div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="rbg" cx="60" cy="60" r="54"/><circle class="rfg" id="rfg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg>'+
+      '<div class="rin"><div class="timer" id="timer">00:00:00</div><div class="muted small" id="rlab"></div></div></div><div class="muted">Clocked in at '+rec.in+(op?' · out since '+op.from:'')+'</div>';
     const ob=openBreak(rec);
     if(op)h+='<button class="btn big" style="margin-top:12px" data-a="backin">Back in</button><div style="margin-top:8px"><button class="link" data-a="out">Clock out for the day</button></div>';
     else if(ob)h+='<div class="brk on"><div class="muted small">On break since '+ob.from+'</div><div class="btimer" id="btimer">00:00</div></div>'+
@@ -1755,9 +1767,33 @@ function vHome(){
 }
 const menuBtn=(v,ic,l)=>'<button data-go="'+v+'"><span class="ic">'+ic+'</span>'+l+'<span class="go">›</span></button>';
 
+function calKind(r){
+  const now=todayStr();
+  if(!r.rec)return r.kind!=='workday'?'off':(r.d<now?'k-miss':'');
+  const c=r.c;
+  if(r.kind==='workday'&&c.type!=='work'&&!(c.type==='halfAM'||c.type==='halfPM'))return 'k-leave';
+  if(c.late||c.early||c.incomplete||(c.noOut&&r.d!==now))return 'k-bad';
+  if(c.ot||c.credit)return 'k-ot';
+  return (r.rec.in||r.rec.out)?'k-ok':(r.kind!=='workday'?'off':'');
+}
+function vCal(st){
+  const now=todayStr(),first=parseYmd(st.rows[0].d).getDay(),start=6,lead=(first-start+7)%7; /* week starts on Saturday */
+  const wd=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+  let h='<section class="card"><div class="cal">'+wd.map(x=>'<div class="wd">'+x+'</div>').join('');
+  for(let i=0;i<lead;i++)h+='<span class="cal-d pad"></span>';
+  st.rows.forEach(r=>{
+    const k=calKind(r),act=sel?'seltog':'editday',pk=sel&&sel.has(r.d)?' picked':'';
+    const tip=r.rec?(r.rec.in||'')+(r.rec.out?' – '+r.rec.out:''):'';
+    h+='<button class="cal-d '+k+(r.d===now?' today':'')+pk+'" data-a="'+act+'" data-d="'+r.d+'" title="'+esc(tip)+'"><b>'+(+r.d.slice(8))+'</b><i></i></button>';
+  });
+  h+='</div><div class="legend"><span><i style="background:var(--accent)"></i>On time</span><span><i style="background:var(--danger)"></i>Late / early</span><span><i style="background:var(--ok)"></i>Overtime</span><span><i style="background:#7c3aed"></i>Leave</span><span><i style="background:var(--warn)"></i>No record</span></div></section>';
+  return h;
+}
 function vLog(){
-  const st=monthStats(ui.month),now=todayStr();
-  let h=monthPicker()+'<section class="card" style="padding:6px 16px">';
+  const st=monthStats(ui.month),now=todayStr(),mode=prefGet('logMode')==='cal'?'cal':'list';
+  let h=monthPicker()+'<div class="seg"><button data-a="logmode" data-m="list" class="'+(mode==='list'?'on':'')+'">List</button><button data-a="logmode" data-m="cal" class="'+(mode==='cal'?'on':'')+'">Calendar</button></div>';
+  if(mode==='cal')return h+vCal(st)+(sel?'':'<div class="muted small center" style="margin-top:-4px">Tap a day to open it · press and hold to select several</div>');
+  h+='<section class="card" style="padding:6px 16px">';
   st.rows.forEach(r=>{
     const isToday=r.d===now;
     const act=sel?'seltog':'editday',sc=sel?' selm'+(sel.has(r.d)?' picked':''):'',cb=sel?'<span class="cbx'+(sel.has(r.d)?' on':'')+'"></span>':'';
@@ -1885,7 +1921,7 @@ function selDelete(){
   document.addEventListener('pointerdown',ev=>{
     fired=false;cancel();
     if(view!=='log'||sel||$('#modal').classList.contains('show'))return;
-    const r=ev.target.closest('.row[data-d]');if(!r)return;
+    const r=ev.target.closest('.row[data-d],.cal-d[data-d]');if(!r)return;
     x=ev.clientX;y=ev.clientY;
     t=setTimeout(()=>{t=null;fired=true;selEnter(r.dataset.d)},450);
   },{passive:true});
@@ -1895,7 +1931,7 @@ function selDelete(){
   document.addEventListener('scroll',cancel,{passive:true,capture:true});
   /* the tap that ends a long press must not also toggle or open the day */
   document.addEventListener('click',ev=>{if(fired){fired=false;ev.stopPropagation();ev.preventDefault()}},true);
-  document.addEventListener('contextmenu',ev=>{if(ev.target.closest&&ev.target.closest('.row[data-d]'))ev.preventDefault()});
+  document.addEventListener('contextmenu',ev=>{if(ev.target.closest&&ev.target.closest('.row[data-d],.cal-d[data-d]'))ev.preventDefault()});
 })();
 /* Ripple on every checkbox when it's tapped (taps on its label land here too) */
 document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.matches&&t.matches('input[type=checkbox]'))cRip(t)},true);
@@ -2134,6 +2170,15 @@ function tick(){
   const n=new Date(),a=tm(rec.in),b=n.getHours()*60+n.getMinutes();
   let sec=(b-a)*60+n.getSeconds();if(sec<0)sec=0;
   t.textContent=pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec/60)%60)+':'+pad(sec%60);
+  const fg=$('#rfg');
+  if(fg){
+    const d=todayStr(),kind=kindOf(d);let end=kind==='workday'?tm(schedule(d).end):a+8*60;
+    if(kind==='workday'&&rec.type==='halfPM')end=13*60;
+    const span=Math.max(1,end-a),done=Math.min(1,Math.max(0,(b-a)/span)),C=339.3;
+    fg.setAttribute('stroke-dashoffset',String(C*(1-done)));
+    const over=b-end,lab=$('#rlab');$('#ring').classList.toggle('over',over>=0);
+    if(lab)lab.textContent=kind!=='workday'?(kind==='weekend'?'Weekend work':'Holiday work'):over>=0?(over?'+'+fm(over)+' after '+schedule(d).end:'Finish time'):fm(end-b)+' to go';
+  }
   const bt=$('#btimer'),ob=openBreak(rec);
   if(bt&&ob){const s2=Math.max(0,Math.floor((Date.now()-(ob.t||Date.now()))/1000));bt.textContent=(s2>=3600?Math.floor(s2/3600)+':':'')+pad(Math.floor(s2/60)%60)+':'+pad(s2%60)}
 }
@@ -3112,6 +3157,7 @@ document.addEventListener('click',ev=>{
     case 'mspick':{const box=msBox;if(!box)break;const sid=box.dataset.ms,v=t.dataset.v;closeMs();applySelect(sid,v);break}
     case 'geohere':geoHere();break;
     case 'pdf':printReport();break;
+    case 'logmode':prefSet('logMode',t.dataset.m);render();break;
     case 'paysal':{const b=lastBasic();if(b){S.settings.salary=Math.round(b);save();render();toast('Salary set to '+egp(b))}break}
     case 'gateuse':gatePick(t.dataset.i,true);break;
     case 'gateno':gatePick(t.dataset.i,false);break;
