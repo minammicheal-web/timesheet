@@ -1,0 +1,143 @@
+package com.mina.timesheet;
+
+import android.annotation.SuppressLint;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import com.google.android.gms.location.Geofence;
+import com.google.android.gms.location.GeofencingClient;
+import com.google.android.gms.location.GeofencingEvent;
+import com.google.android.gms.location.GeofencingRequest;
+import com.google.android.gms.location.LocationServices;
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
+import java.util.Locale;
+import org.json.JSONObject;
+
+/**
+ * Watches one circle around the work gate. Arriving reminds you to clock in, leaving reminds
+ * you to clock out. The page sends the gate and, for the next few days, whether each day is a
+ * work day and whether you already clocked in or out, so the reminders stay quiet when they
+ * are not needed.
+ */
+final class GeoFence {
+    private static final String PREFS = "geo";
+    private static final String FENCE_ID = "work-gate";
+    private static final long COOLDOWN = 20 * 60000L; // do not repeat the same reminder within 20 minutes
+
+    private GeoFence() { }
+
+    static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    static boolean hasFine(Context c) {
+        return c.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static boolean hasBackground(Context c) {
+        if (Build.VERSION.SDK_INT < 29) return hasFine(c);
+        return hasFine(c) && c.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Saves what the page sent: {on, lat, lng, r, days:{"yyyy-MM-dd":{w,i,o,p}}}. Re-registers when the gate changed. */
+    static synchronized void set(Context c, String json) {
+        JSONObject o;
+        try {
+            o = new JSONObject(json);
+        } catch (Exception e) {
+            return;
+        }
+        boolean on = o.optBoolean("on", false);
+        double lat = o.optDouble("lat", Double.NaN), lng = o.optDouble("lng", Double.NaN);
+        float r = (float) o.optDouble("r", 150);
+        JSONObject days = o.optJSONObject("days");
+        String key = on && !Double.isNaN(lat) && !Double.isNaN(lng) ? lat + "," + lng + "," + r : "";
+        SharedPreferences p = prefs(c);
+        boolean changed = !key.equals(p.getString("key", "")) || p.getBoolean("bg", false) != hasBackground(c);
+        p.edit().putString("key", key).putBoolean("bg", hasBackground(c))
+                .putString("days", days == null ? "{}" : days.toString()).apply();
+        if (changed) register(c);
+    }
+
+    private static PendingIntent intent(Context c) {
+        Intent i = new Intent(c, GeoReceiver.class);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE; // the system adds the event to it
+        return PendingIntent.getBroadcast(c, 4250, i, flags);
+    }
+
+    /** Adds the circle again (after a restart, an update, or location being switched back on), or removes it. */
+    @SuppressLint("MissingPermission")
+    static synchronized void register(Context c) {
+        try {
+            GeofencingClient gc = LocationServices.getGeofencingClient(c);
+            String key = prefs(c).getString("key", "");
+            if (key.isEmpty() || !hasBackground(c)) {
+                gc.removeGeofences(Collections.singletonList(FENCE_ID));
+                return;
+            }
+            String[] k = key.split(",");
+            double lat = Double.parseDouble(k[0]), lng = Double.parseDouble(k[1]);
+            float r = Float.parseFloat(k[2]);
+            Geofence f = new Geofence.Builder()
+                    .setRequestId(FENCE_ID)
+                    .setCircularRegion(lat, lng, r)
+                    .setExpirationDuration(Geofence.NEVER_EXPIRE)
+                    .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT)
+                    .setNotificationResponsiveness(30000)
+                    .build();
+            GeofencingRequest req = new GeofencingRequest.Builder()
+                    .setInitialTrigger(0) // no reminder just for being there when the gate is saved
+                    .addGeofence(f)
+                    .build();
+            gc.addGeofences(req, intent(c));
+        } catch (Exception ignored) {
+            // no Google Play services, or location is off: tried again next time the app opens
+        }
+    }
+
+    static synchronized void handle(Context c, Intent intent) {
+        GeofencingEvent ev = GeofencingEvent.fromIntent(intent);
+        if (ev == null || ev.hasError()) return;
+        int t = ev.getGeofenceTransition();
+        boolean enter = t == Geofence.GEOFENCE_TRANSITION_ENTER;
+        if (!enter && t != Geofence.GEOFENCE_TRANSITION_EXIT) return;
+
+        SharedPreferences p = prefs(c);
+        if (p.getString("key", "").isEmpty()) return;
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        JSONObject day = null;
+        try {
+            day = new JSONObject(p.getString("days", "{}")).optJSONObject(today);
+        } catch (Exception ignored) { }
+        if (day == null) return; // the app was not opened for a long time; stay quiet
+        boolean work = day.optInt("w", 0) == 1, in = day.optInt("i", 0) == 1, out = day.optInt("o", 0) == 1, away = day.optInt("p", 0) == 1;
+
+        String id, title, text;
+        if (enter) {
+            if (!in && work) {
+                id = "in"; title = "You are at work — clock in";
+                text = "You just reached the gate. Tap to open the app and clock in.";
+            } else if (in && !out && away) {
+                id = "back"; title = "Back at work — tap Back in";
+                text = "You stepped out earlier. Tap to open the app and record that you are back.";
+            } else return;
+        } else {
+            if (!(in && !out && !away)) return;
+            id = "out"; title = "Leaving work — clock out";
+            text = "You just passed the gate. Tap to open the app and clock out (or Step out if you are coming back).";
+        }
+        long now = System.currentTimeMillis();
+        if (now - p.getLong("last-" + id, 0) < COOLDOWN) return;
+        p.edit().putLong("last-" + id, now).apply();
+        try {
+            JSONObject n = new JSONObject().put("id", "geo-" + id + "-" + today).put("title", title).put("text", text);
+            Reminders.show(c, n, false);
+        } catch (Exception ignored) { }
+    }
+}

@@ -140,7 +140,7 @@ final class Reminders {
     }
 
     @SuppressWarnings("deprecation")
-    private static void show(Context c, JSONObject o, boolean alarm) {
+    static void show(Context c, JSONObject o, boolean alarm) {
         try {
             ensureChannels(c);
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);

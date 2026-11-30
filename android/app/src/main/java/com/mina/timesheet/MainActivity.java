@@ -29,6 +29,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.tasks.CancellationTokenSource;
 
 public class MainActivity extends Activity {
     private static final int PICK = 1;
@@ -82,6 +85,7 @@ public class MainActivity extends Activity {
         });
 
         if (DriveSync.prefs(this).getBoolean("on", false)) DriveSync.schedule(this);
+        GeoFence.register(this); // put the work-gate watch back if location was switched off and on
 
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
@@ -131,6 +135,78 @@ public class MainActivity extends Activity {
                 if (!"true".equals(h)) moveTaskToBack(true);
             });
         });
+    }
+
+    /* ---------- Work gate location ---------- */
+
+    private static final int LOC = 78;
+    private static final int LOC_BG = 79;
+    private volatile boolean wantHere = false;
+
+    private void geoSend(JSONObject o) {
+        final String code = "window.onGeo&&window.onGeo(" + o.toString() + ")";
+        runOnUiThread(() -> web.evaluateJavascript(code, null));
+    }
+
+    private JSONObject geoStatus() {
+        JSONObject o = new JSONObject();
+        try {
+            boolean svc = true;
+            android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm != null && Build.VERSION.SDK_INT >= 28) svc = lm.isLocationEnabled();
+            o.put("type", "status").put("fine", GeoFence.hasFine(this)).put("bg", GeoFence.hasBackground(this))
+                    .put("svc", svc).put("needsSettings", Build.VERSION.SDK_INT >= 30);
+        } catch (Exception ignored) { }
+        return o;
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void fetchHere() {
+        wantHere = false;
+        try {
+            CancellationTokenSource cts = new CancellationTokenSource();
+            LocationServices.getFusedLocationProviderClient(this)
+                    .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cts.getToken())
+                    .addOnSuccessListener(loc -> {
+                        try {
+                            if (loc == null) {
+                                geoSend(new JSONObject().put("type", "error").put("message", "Could not find your location. Turn on Location and try again outdoors."));
+                            } else {
+                                geoSend(new JSONObject().put("type", "here").put("lat", loc.getLatitude()).put("lng", loc.getLongitude()).put("acc", Math.round(loc.getAccuracy())));
+                            }
+                        } catch (Exception ignored) { }
+                    })
+                    .addOnFailureListener(e -> {
+                        try { geoSend(new JSONObject().put("type", "error").put("message", "Could not find your location. Turn on Location and try again.")); } catch (Exception ignored) { }
+                    });
+        } catch (Exception e) {
+            try { geoSend(new JSONObject().put("type", "error").put("message", "Location is not available on this phone.")); } catch (Exception ignored) { }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req != LOC && req != LOC_BG) return;
+        GeoFence.register(this);
+        geoSend(geoStatus());
+        if (req == LOC && wantHere) {
+            if (GeoFence.hasFine(this)) fetchHere();
+            else {
+                wantHere = false;
+                try { geoSend(new JSONObject().put("type", "error").put("message", "Location permission was not given.")); } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // coming back from the phone's settings after allowing "All the time"
+        if (web != null) {
+            GeoFence.register(this);
+            geoSend(geoStatus());
+        }
     }
 
     /* ---------- Google Drive ---------- */
@@ -341,6 +417,48 @@ public class MainActivity extends Activity {
                 final String js = "window.onNetText&&window.onNetText(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(out) + ")";
                 runOnUiThread(() -> web.evaluateJavascript(js, null));
             }).start();
+        }
+
+        /** Gate settings and the next days' clock state: {on, lat, lng, r, days:{date:{w,i,o,p}}}. */
+        @JavascriptInterface
+        public void setGeo(String json) {
+            try { GeoFence.set(MainActivity.this, json); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public String geoStatus() { return MainActivity.this.geoStatus().toString(); }
+
+        /** Finds where the phone is now and hands it to window.onGeo({type:'here', lat, lng, acc}). */
+        @JavascriptInterface
+        public void geoHere() {
+            runOnUiThread(() -> {
+                wantHere = true;
+                if (GeoFence.hasFine(MainActivity.this)) fetchHere();
+                else requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, LOC);
+            });
+        }
+
+        /** Asks for location "All the time", which the system needs to notice arriving and leaving while the app is closed. */
+        @JavascriptInterface
+        public void geoAskBackground() {
+            runOnUiThread(() -> {
+                if (!GeoFence.hasFine(MainActivity.this)) {
+                    requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, LOC);
+                } else if (Build.VERSION.SDK_INT >= 29 && !GeoFence.hasBackground(MainActivity.this)) {
+                    // Android 11+ opens the app's location page, where you choose "Allow all the time"
+                    requestPermissions(new String[]{android.Manifest.permission.ACCESS_BACKGROUND_LOCATION}, LOC_BG);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void geoOpenSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null));
+                    startActivity(i);
+                } catch (Exception ignored) { }
+            });
         }
 
         @JavascriptInterface

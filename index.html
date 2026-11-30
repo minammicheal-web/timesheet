@@ -1455,7 +1455,7 @@ const monthTitle=ym=>{const p=ym.split('-');return MONTHS[+p[1]-1]+' '+p[0]};
 /* ================= data ================= */
 const KEY='attendance.v1';
 let mem=null;
-function defaults(){return {days:{},periods:[],holidays:[],payslips:[],skipHol:[],holLast:0,adj:{years:{},months:{},asOf:''},settings:{theme:'auto',start:'08:30',end:'17:30',workDays:[0,1,2,3,4],annual:21,casual:6,sick:90,permHours:2,grace:10,remindOn:true,remindIn:'08:15',remindOut:'',alarmDefault:'06:15'}}}
+function defaults(){return {days:{},periods:[],holidays:[],payslips:[],skipHol:[],holLast:0,adj:{years:{},months:{},asOf:''},settings:{theme:'auto',start:'08:30',end:'17:30',workDays:[0,1,2,3,4],annual:21,casual:6,sick:90,permHours:2,grace:10,remindOn:true,remindIn:'08:15',remindOut:'',alarmDefault:'06:15',geoOn:false,geoLat:null,geoLng:null,geoAcc:0,geoR:150}}}
 function load(){
   const d=defaults();let raw=null;
   try{raw=localStorage.getItem(KEY)}catch(e){raw=mem}
@@ -1695,6 +1695,7 @@ function applySelect(id,v){
     case 'lt':ui.ltype=v;render();break;
     case 'pt':ui.ptype=v;render();break;
     case 'st':ui.stab=v;render();break;
+    case 'geor':{const n=+v;if(n>0){S.settings.geoR=n;save();toast('Saved')}break}
     case 'd-type':if(draft){draft.type=v;renderDay()}break;
     case 'b-type':if(bulk){bulk.type=v;bulkForm()}break;
     case 'd-hm':if(draft){draft.holidayMode=v;renderDay()}break;
@@ -2029,6 +2030,12 @@ function vSettings(){
     '<div class="muted small" style="margin-top:6px">Leave the afternoon time empty to be reminded at your finish time. No reminders on weekends, holidays or leave days.</div>'+
     '<label>Default alarm for planned work days<input type="time" data-set="alarmDefault" value="'+esc(s.alarmDefault)+'"></label>'+
     '<button class="btn ghost full" style="margin-top:14px" data-a="testnotif">Send a test notification</button></section>'+
+    '<section class="card"><h3>Location reminders</h3>'+
+    '<label class="chkline"><input type="checkbox" data-geo="on"'+(s.geoOn?' checked':'')+'> Remind me to clock in when I reach the work gate, and to clock out when I leave</label>'+
+    '<div id="geoinfo">'+geoInfo()+'</div>'+
+    '<button class="btn ghost full" style="margin-top:12px" data-a="geohere">📍 Set the work gate to where I am now</button>'+
+    msel('geor','Distance from the gate',[['75','75 m'],['100','100 m'],['150','150 m'],['200','200 m'],['300','300 m'],['500','500 m']],String(s.geoR||150))+
+    '<div class="muted small" style="margin-top:6px">Stand at the factory entrance and tap the button once. The phone may take a minute or two to notice that you arrived or left. Arriving reminds you only on work days before you clock in; leaving reminds you only if you have not clocked out.</div></section>'+
     '<section class="card"><h3>Support</h3><div class="menu"><button data-m3fb><span class="ic">🎧</span>Customer support — report a problem or suggest an idea<span class="go">›</span></button></div></section>'+
     '<section class="card"><h3>Data</h3><div class="muted small">Everything is stored on this phone only.</div>'+
     '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="backup">Back up</button><button class="btn ghost" data-a="restore">Restore</button></div>'+
@@ -2648,11 +2655,69 @@ function syncNative(){
     try{
       const items=planItems();
       window.Android.setPlan(JSON.stringify(items));
-      if(items.length&&!askedNotif&&typeof window.Android.notifStatus==='function'&&window.Android.notifStatus()!=='granted'){
+      geoSync();
+      if((items.length||S.settings.geoOn)&&!askedNotif&&typeof window.Android.notifStatus==='function'&&window.Android.notifStatus()!=='granted'){
         askedNotif=true;window.Android.askNotifications();
       }
     }catch(e){}
   },400);
+}
+/* ---- work gate (location reminders) ---- */
+const hasGeo=()=>hasNative()&&typeof window.Android.setGeo==='function';
+let geoSt=null;
+function geoStatus(){if(!hasGeo())return null;try{geoSt=JSON.parse(window.Android.geoStatus())}catch(e){}return geoSt}
+function geoDays(){
+  const out={};
+  for(let i=0;i<8;i++){
+    const dt=new Date();dt.setHours(0,0,0,0);dt.setDate(dt.getDate()+i);
+    const d=ymd(dt),rec=S.days[d],leave=rec&&['annual','casual','sick','unpaid'].includes(rec.type);
+    const w=(kindOf(d)==='workday'&&!leave)||!!(rec&&TIME.test(rec.alarm||''));
+    out[d]={w:w?1:0,i:rec&&rec.in?1:0,o:rec&&rec.out?1:0,p:rec&&rec.in&&!rec.out&&openPerm(rec)?1:0};
+  }
+  return out;
+}
+function geoSync(){
+  if(!hasGeo())return;
+  const s=S.settings,on=!!(s.geoOn&&s.geoLat!=null&&s.geoLng!=null);
+  try{window.Android.setGeo(JSON.stringify({on:on,lat:s.geoLat,lng:s.geoLng,r:s.geoR||150,days:geoDays()}))}catch(e){}
+}
+function geoInfo(){
+  const s=S.settings;
+  if(!hasGeo())return '<div class="muted small" style="margin-top:8px">Works in the installed Android app.</div>';
+  const st=geoStatus()||geoSt||{};
+  let h='<div class="muted small" style="margin-top:8px">';
+  if(s.geoLat==null)h+='No gate saved yet.';
+  else h+='Gate saved'+(s.geoAcc?' (accurate to about '+s.geoAcc+' m)':'')+' · <a href="https://maps.google.com/?q='+s.geoLat.toFixed(6)+','+s.geoLng.toFixed(6)+'">Check it on the map</a>';
+  h+='</div>';
+  if(s.geoOn){
+    if(st.svc===false)h+='<div class="small" style="margin-top:8px;color:var(--danger,#c62828)">⚠️ Location is off on your phone. Turn it on, or the reminders cannot work.</div>';
+    if(!st.fine)h+='<div class="small" style="margin-top:8px;color:var(--danger,#c62828)">⚠️ The app needs precise location. <a href="#" data-a="geobg">Allow it</a></div>';
+    else if(!st.bg)h+='<div class="small" style="margin-top:8px;color:var(--danger,#c62828)">⚠️ Location must be set to “Allow all the time” so the phone notices you while the app is closed. <a href="#" data-a="geobg">Fix it</a></div>';
+  }
+  return h;
+}
+function geoRefresh(){const b=$('#geoinfo');if(b)b.innerHTML=geoInfo()}
+function geoAskBg(){
+  const st=geoStatus()||{};
+  if(st.fine&&st.bg)return;
+  openModal('<h3>Allow location all the time</h3><div class="muted small">To remind you at the gate while the app is closed, Android needs this app\'s location set to <b>Allow all the time</b>'+(st.fine?'':' and <b>Use precise location</b> turned on')+'.'+(st.fine&&st.needsSettings?' Tap Continue — a settings page opens. Choose <b>Allow all the time</b>, then come back.':'')+'<br><br>The location stays on this phone. The app only checks whether you are near the gate.</div>'+
+    '<div class="btns"><button class="btn ghost" data-a="close">Not now</button><button class="btn" data-a="geobgok">Continue</button></div>');
+}
+window.onGeo=function(o){
+  if(!o)return;
+  if(o.type==='status'){geoSt=o;geoRefresh();geoSync();return}
+  if(o.type==='error'){toast(o.message||'Could not find your location');return}
+  if(o.type==='here'){
+    const s=S.settings;s.geoLat=o.lat;s.geoLng=o.lng;s.geoAcc=o.acc||0;s.geoOn=true;save();
+    if(view==='settings')render();
+    toast('Work gate saved'+(o.acc?' (±'+o.acc+' m)':''));
+    const st=geoStatus()||{};if(!st.bg)setTimeout(geoAskBg,700);
+  }
+};
+function geoHere(){
+  if(!hasGeo()){toast('This works in the installed app');return}
+  toast('Finding your location…');
+  try{window.Android.geoHere()}catch(e){toast('Could not find your location')}
 }
 function testNotification(){
   if(!hasNative()){toast('Notifications work in the installed app');return}
@@ -2821,6 +2886,9 @@ document.addEventListener('click',ev=>{
     case 'mppick':ui.month=t.dataset.ym;closeModal();render();break;
     case 'msopen':{const box=t.closest('.ms');if(msBox===box)closeMs();else openMs(box);break}
     case 'mspick':{const box=msBox;if(!box)break;const sid=box.dataset.ms,v=t.dataset.v;closeMs();applySelect(sid,v);break}
+    case 'geohere':geoHere();break;
+    case 'geobg':ev.preventDefault();geoAskBg();break;
+    case 'geobgok':closeModal();try{window.Android.geoAskBackground()}catch(e){}break;
     case 'in':clockIn();break;
     case 'stepout':stepOut();break;
     case 'backin':backIn();break;
@@ -2891,6 +2959,14 @@ document.addEventListener('change',ev=>{
   if(t.id==='payfile'){const f=t.files;importPayslips(f);t.value='';return}
   if(t.dataset.set){setSetting(t.dataset.set,t.value);return}
   if(t.dataset.flag){S.settings[t.dataset.flag]=t.checked;save();toast(t.checked?'Reminders on':'Reminders off');return}
+  if(t.dataset.geo){
+    S.settings.geoOn=t.checked;save();geoRefresh();
+    if(!t.checked){toast('Location reminders off');return}
+    if(S.settings.geoLat==null){toast('Now stand at the gate and tap “Set the work gate”');return}
+    toast('Location reminders on');
+    const st=geoStatus()||{};if(!st.bg)geoAskBg();
+    return;
+  }
   if(t.id==='selall'&&sel){const all=selAllDates();all.forEach(d=>{if(t.checked)sel.add(d);else sel.delete(d)});selSync();return}
   if(t.id==='b-normal'&&bulk){bulk.normal=t.checked;bulkForm();return}
   if(t.dataset.wd!==undefined){
