@@ -142,11 +142,6 @@ main .ms-l{background:var(--bg)}
 .lk-annual{background:#3b82f6}.lk-casual{background:#f59e0b}.lk-sick{background:#ef4444}.lk-unpaid{background:#94a3b8}.lk-halfAM,.lk-halfPM{background:#14b8a6}.lk-credit{background:#22c55e}
 .lkdot{margin-inline-end:8px;vertical-align:middle}
 .legend em{margin-inline-end:5px}
-#modal:not(#mk-z):not(#mk-z){align-items:center!important;justify-content:center!important;padding:20px 16px!important;background:rgba(2,6,23,.38)!important;-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1)}
-#modal #sheet:not(#mk-z):not(#mk-z){width:100%!important;max-width:520px!important;max-height:min(86vh,760px)!important;border-radius:26px!important;padding:20px 18px!important;box-shadow:0 24px 60px rgba(0,0,0,.35)!important;transform-origin:center}
-#modal[data-mk-kind]:not(.mk-ghost) #sheet:not(#mk-z):not(#mk-z){animation:none!important}
-#modal #sheet .mk-grab{display:none!important}
-#modal #sheet.full:not(#mk-z):not(#mk-z){position:fixed!important;inset:0;max-width:none!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:0!important;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))!important;box-shadow:none!important}
 .ms-b{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:54px;padding:0 10px 0 16px;border:1px solid var(--outline);border-radius:8px;
   background:transparent;color:var(--text);font:inherit;font-size:16px;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .ms-b:active{background:var(--soft)}
@@ -215,7 +210,7 @@ body.selon main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .btn.ghost{background:var(--soft);color:var(--accent)}
 :root{--rc:rgba(13,59,140,.3)}:root[data-theme=dark]{--rc:rgba(141,184,255,.3)}
 </style>
-<script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'timesheet'},find:{go:k=>__app.go(k),screens:()=>__app.screens()},/*mkx*/you:{after:'.ms[data-ms=theme]',label:'Wallpaper colours',hint:'Use the colours of your wallpaper (Material You)'},store:'attendance.v1',reload:()=>__app.mk.reload(),swipe:[{sel:'#view button.row[data-a=editday]',edit:el=>el.click(),canDel:el=>__app.mk.hasDay(el.dataset.d),del:el=>__app.mk.delDay(el.dataset.d)}],/*mkx-end*/icons:{"home": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>", "log": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/></svg>", "leaves": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4\"/><path d=\"M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3\"/><path d=\"M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35\"/><path d=\"M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14\"/></svg>", "perm": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/></svg>", "ot": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/></svg>", "report": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/></svg>", "pay": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/></svg>", "setup": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/></svg>"},tabs:'#tabs',tab:'#tabs .tab',overlays:[{sel:'#modal',cls:'show',panel:'#sheet',kind:'dialog'}],
+<script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'timesheet'},find:{go:k=>__app.go(k),screens:()=>__app.screens()},/*mkx*/you:{after:'.ms[data-ms=theme]',label:'Wallpaper colours',hint:'Use the colours of your wallpaper (Material You)'},store:'attendance.v1',reload:()=>__app.mk.reload(),swipe:[{sel:'#view button.row[data-a=editday]',edit:el=>el.click(),canDel:el=>__app.mk.hasDay(el.dataset.d),del:el=>__app.mk.delDay(el.dataset.d)}],/*mkx-end*/icons:{"home": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>", "log": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/></svg>", "leaves": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4\"/><path d=\"M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3\"/><path d=\"M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35\"/><path d=\"M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14\"/></svg>", "perm": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/></svg>", "ot": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/></svg>", "report": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/></svg>", "pay": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/></svg>", "setup": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/></svg>"},tabs:'#tabs',tab:'#tabs .tab',overlays:[{sel:'#modal',cls:'show',panel:'#sheet',kind:'sheet'}],
  menus:[{sel:'#msmenu',mask:'#msmask'}],view:'#view',title:'#title',dotSel:'.dot',gear:'#gear',hbtns:'#back,#mkxSearch',autoDate:true,
  screenKey:()=>(document.getElementById('title')||{}).textContent};</script>
 <!-- mkit:start · Mina's shared Material kit (same block in every app; only MKCFG changes) -->
@@ -317,6 +312,14 @@ html.mk-lock,html.mk-lock body{overflow:hidden!important;overscroll-behavior:non
 @keyframes mkSheetOut{to{transform:translateY(100%)}}
 @keyframes mkDlgIn{from{opacity:0;transform:scale(.9)}}
 @keyframes mkDlgOut{to{opacity:0;transform:scale(.92)}}
+/* ---- popups (2026-11-30): centred, grow out of the tapped button, page behind blurred, no drag handle ---- */
+[data-mk-pop]:not(#mk-z):not(#mk-z){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))!important}
+[data-mk-kind=dialog]:not(.mk-menu),[data-mk-pop]{-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1)}
+[data-mk-pop] [data-mk-panel]:not(.mk-full):not(#mk-z):not(#mk-z){position:relative!important;inset:auto!important;width:100%!important;max-width:520px!important;max-height:min(86vh,760px)!important;margin:0!important;border-radius:26px!important;overflow-y:auto!important;box-shadow:0 24px 60px rgba(0,0,0,.35)!important;transform-origin:center}
+[data-mk-pop] [data-mk-panel]>.mk-grab,[data-mk-pop] [data-mk-panel]>.grab,[data-mk-pop] [data-mk-panel]>.handle{display:none!important}
+[data-mk-grow]:not(.mk-ghost) [data-mk-panel]:not(#mk-z):not(#mk-z){animation:none!important}
+[data-mk-pop] [data-mk-panel].mk-full:not(#mk-z):not(#mk-z){position:fixed!important;inset:0;max-width:none!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;padding-top:calc(18px + env(safe-area-inset-top))!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+
 @keyframes mkMenuIn{from{opacity:0;transform:scaleY(.86) translateY(-6px)}}
 @keyframes mkMenuOut{to{opacity:0;transform:scaleY(.92)}}
 @keyframes mkEnter{from{opacity:0;transform:translateY(10px)}}
@@ -565,7 +568,21 @@ D.addEventListener('pointerdown',e=>{const t=e.target;if(t.closest&&t.closest(QS
 D.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest(QSEL.replace(/,$/,'')))quiet()},true);
 
 /* ======================= overlays: lock the page, animate in and out ======================= */
-const OV=C.overlays.map(o=>Object.assign({kind:'sheet'},o));
+/* bottom sheets become centred popups (MKCFG.center:false keeps sheets; an overlay with keepSheet:true stays a sheet) */
+const OV=C.overlays.map(o=>{o=Object.assign({kind:'sheet'},o);if(C.center!==false&&o.kind==='sheet'&&!o.keepSheet){o.kind='dialog';o.pop=true}return o});
+/* remember where the last tap was, so a popup can grow out of it */
+let lastTap=null;
+D.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('button,a,[data-a],[role=button],.row,.chip,.card,li,.tile,.item,.dfield,.ms-b,.cal-d,input,label');
+  if(!t)return;const r=t.getBoundingClientRect();if(r.width>innerWidth*.98&&r.height>innerHeight*.6)return;lastTap={x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,t:Date.now()}},true);
+function growPop(p,el){if(RM.matches||!p.animate)return;el.setAttribute('data-mk-grow','');
+  const r=p.getBoundingClientRect(),o=lastTap&&Date.now()-lastTap.t<900?lastTap:null;if(!r.width)return;
+  const dx=o?o.x-(r.left+r.width/2):0,dy=o?o.y-(r.top+r.height/2):24,sc=o?Math.max(.08,Math.min(.5,o.w/r.width)):.92;
+  p.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')',opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.85,.25,1)'})}
+/* MK.full(panel, fn): the open popup grows smoothly to fill the screen (e.g. to edit); fn changes its content */
+MK.full=function(p,fn){if(!p)return;const r=p.getBoundingClientRect();cA(p,'mk-full');if(fn)fn();p.scrollTop=0;
+  if(RM.matches||!p.animate||!r.width)return;
+  p.animate([{top:r.top+'px',left:r.left+'px',right:(innerWidth-r.right)+'px',bottom:(innerHeight-r.bottom)+'px',borderRadius:'26px'},{top:'0px',left:'0px',right:'0px',bottom:'0px',borderRadius:'0px'}],{duration:340,easing:'cubic-bezier(.2,.85,.25,1)'});
+  [...p.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,delay:80+Math.min(i,8)*18,easing:'ease-out',fill:'backwards'}))};
 const MN=C.menus.map(o=>Object.assign({kind:'menu'},o));
 const ALL=OV.concat(MN);
 const elOf=o=>{const l=qa(o.sel);return l.find(x=>!x.classList.contains('mk-ghost'))||null};
@@ -582,7 +599,8 @@ function ghostHost(){if(ghostRoot)return ghostRoot;const h=D.createElement('div'
 function ghost(node,kind){if(RM.matches)return;try{
   const g=ghostHost();cA(node,'mk-ghost');node.setAttribute('data-mk-kind',kind);node.removeAttribute('data-mk-seen');
   g.appendChild(node);setTimeout(()=>node.remove(),kind==='sheet'?280:240)}catch(e){}}
-function markOpen(o,el){el.setAttribute('data-mk-kind',o.kind);const p=o.panel?q(o.panel,el):el;if(p&&p!==el)p.setAttribute('data-mk-panel','');
+function markOpen(o,el){el.setAttribute('data-mk-kind',o.kind);if(o.pop&&!el.hasAttribute('data-mk-pop'))el.setAttribute('data-mk-pop','');const p=o.panel?q(o.panel,el):el;if(p&&p!==el)p.setAttribute('data-mk-panel','');
+  if(o.kind==='dialog'&&p&&p!==el&&!o.noGrow)growPop(p,el);
   if(o.kind==='menu'){cA(el,'mk-menu');bnc(el)}
   if(p)cA(p,'mk-scroll');
   clearTimeout(el._mkS);el.removeAttribute('data-mk-seen');el._mkS=setTimeout(()=>{if(isOpen(o,el))el.setAttribute('data-mk-seen','')},420)}
@@ -601,15 +619,26 @@ function scanOverlays(recs){
           const rem=recs?recs.filter(r=>r.type==='childList'&&r.target===pp).flatMap(r=>[...r.removedNodes]):[];
           if(gp&&rem.length&&!pp.childNodes.length){rem.forEach(n=>gp.appendChild(n))}}
         g.style.removeProperty('display');
-        pe.removeAttribute('data-mk-seen');pe.removeAttribute('data-mk-kind');
+        pe.removeAttribute('data-mk-seen');pe.removeAttribute('data-mk-kind');pe.removeAttribute('data-mk-pop');pe.removeAttribute('data-mk-grow');{const pp=o.panel&&q(o.panel,pe);if(pp)cR(pp,'mk-full')}
         ghost(g,o.kind)}
     }
-    if(!open&&el){el.removeAttribute('data-mk-seen')}
+    if(!open&&el){el.removeAttribute('data-mk-seen');if(el.hasAttribute('data-mk-pop'))el.removeAttribute('data-mk-pop');if(el.hasAttribute('data-mk-grow'))el.removeAttribute('data-mk-grow')}
     st.set(o,{open,el:open?el:null})}
   const any=ALL.some(o=>(st.get(o)||{}).open)||!!q('.mk-pk')||!!q('.mk-ddmenu');
   R.classList.toggle('mk-lock',any);
 }
 MK.anyOpen=()=>R.classList.contains('mk-lock');
+
+/* ======================= labels on an outline take the colour behind them; menu icons have no box ======================= */
+{const NS=C.notch||'.ms-l,.of>.fl,.of .fl,.mk-notch',FI=C.flatIcons||'.menu .ic,.setbtn .ic,.xh .ic,#mupd .ic,.mk-flat-ic';
+  const fs=D.createElement('style');fs.id='mk-flat';fs.textContent=FI.split(',').map(x=>x.trim()+':not(#mk-z):not(#mk-z)').join(',')+'{background:transparent!important;box-shadow:none!important}';D.head.appendChild(fs);
+  const solid=c=>c&&c!=='transparent'&&!/^rgba\(.*,\s*0\)$/.test(c);
+  const under=e=>{while(e&&e!==D.documentElement){const c=getComputedStyle(e).backgroundColor;if(solid(c))return c;e=e.parentElement}return getComputedStyle(D.body).backgroundColor};
+  let qd=0;const fix=()=>{qd=0;for(const l of qa(NS)){if(!l.getClientRects().length)continue;const c=under(l.parentElement);if(c&&l.style.backgroundColor!==c)l.style.setProperty('background-color',c,'important')}};
+  const sch=()=>{if(!qd){qd=1;requestAnimationFrame(fix)}};
+  const mo=new MutationObserver(sch);const go=()=>{mo.observe(D.body,{childList:true,subtree:true});mo.observe(R,{attributes:true,attributeFilter:['class','data-theme']});sch()};
+  if(D.body)go();else D.addEventListener('DOMContentLoaded',go);
+  MK.notch=sch}
 
 /* ======================= bounce at the ends of a list + keep touches out of the page under popups ======================= */
 function bnc(el){cA(el,'mk-bnc','mk-scroll')}
@@ -1757,30 +1786,16 @@ const ui={month:now0.getFullYear()+'-'+pad(now0.getMonth()+1),year:now0.getFullY
 let toastT,resolver=null,draft=null,exportData={};
 let sel=null,selPushed=false,bulk=null; /* Daily log multi-select: Set of picked dates, and the bulk "record" form state */
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
-let tapFrom=null;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,[data-a],.row,.cal-d,.mtile');if(b){const r=b.getBoundingClientRect();tapFrom={x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,t:Date.now()}}},true);
-const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||(window.MK&&MK.isQuiet&&MK.isQuiet());
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function openModal(h){
   closeMs();const m=$('#modal'),sh=$('#sheet'),was=m.classList.contains('show');
-  if(!draft)sh.classList.remove('full');
-  sh.innerHTML=h;m.classList.add('show');sh.scrollTop=0;
-  if(calm()||!sh.animate)return;
-  if(was){sh.animate([{opacity:.4,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});return}
-  /* grow out of the button that was tapped, into the middle of the screen */
-  const r=sh.getBoundingClientRect(),o=tapFrom&&Date.now()-tapFrom.t<900?tapFrom:null;
-  const dx=o?o.x-(r.left+r.width/2):0,dy=o?o.y-(r.top+r.height/2):40,sc=o?Math.max(.08,Math.min(.5,o.w/r.width)):.9;
-  sh.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')',opacity:0,borderRadius:'40px'},{opacity:1,offset:.45},{transform:'none',opacity:1,borderRadius:'26px'}],{duration:340,easing:'cubic-bezier(.2,.85,.25,1)'});
-  m.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
+  if(!draft)sh.classList.remove('mk-full');
+  sh.innerHTML=h;if(!was)m.classList.add('show');sh.scrollTop=0;
+  if(was&&!draft&&!calm()&&sh.animate)sh.animate([{opacity:.4,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
 }
-/* popup -> full screen editor, smoothly */
-function growFull(fn){
-  const sh=$('#sheet'),r=sh.getBoundingClientRect();
-  sh.classList.add('full');fn();sh.scrollTop=0;
-  if(calm()||!sh.animate)return;
-  sh.animate([{top:r.top+'px',left:r.left+'px',right:(innerWidth-r.right)+'px',bottom:(innerHeight-r.bottom)+'px',borderRadius:'26px'},{top:'0px',left:'0px',right:'0px',bottom:'0px',borderRadius:'0px'}],{duration:340,easing:'cubic-bezier(.2,.85,.25,1)'});
-  [...sh.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,delay:80+Math.min(i,8)*18,easing:'ease-out',fill:'backwards'}));
-}
-function closeModal(){closeMs();$('#modal').classList.remove('show');$('#sheet').classList.remove('full');$('#sheet').innerHTML='';draft=null;resolver=null;bulk=null}
+/* popup -> full screen editor, smoothly (kit) */
+function growFull(fn){if(window.MK&&MK.full)MK.full($('#sheet'),fn);else fn()}
+function closeModal(){closeMs();$('#modal').classList.remove('show');$('#sheet').classList.remove('mk-full');$('#sheet').innerHTML='';draft=null;resolver=null;bulk=null}
 function ask(msg,ok){return new Promise(res=>{
   openModal('<h3>'+esc(msg)+'</h3><div class="btns"><button class="btn ghost" data-a="ask-no">Cancel</button><button class="btn danger" data-a="ask-yes">'+esc(ok||'Confirm')+'</button></div>');
   resolver=res;
