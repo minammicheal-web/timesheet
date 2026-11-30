@@ -210,7 +210,7 @@ body.selon main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .btn.ghost{background:var(--soft);color:var(--accent)}
 :root{--rc:rgba(13,59,140,.3)}:root[data-theme=dark]{--rc:rgba(141,184,255,.3)}
 </style>
-<script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'timesheet'},find:{go:k=>__app.go(k),screens:()=>__app.screens()},/*mkx*/you:{after:'.ms[data-ms=theme]',label:'Wallpaper colours',hint:'Use the colours of your wallpaper (Material You)'},store:'attendance.v1',reload:()=>__app.mk.reload(),swipe:[{sel:'#view button.row[data-a=editday]',edit:el=>el.click(),canDel:el=>__app.mk.hasDay(el.dataset.d),del:el=>__app.mk.delDay(el.dataset.d)}],/*mkx-end*/icons:{"home": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>", "log": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/></svg>", "leaves": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4\"/><path d=\"M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3\"/><path d=\"M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35\"/><path d=\"M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14\"/></svg>", "perm": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/></svg>", "ot": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/></svg>", "report": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/></svg>", "pay": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/></svg>", "setup": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/></svg>"},tabs:'#tabs',tab:'#tabs .tab',overlays:[{sel:'#modal',cls:'show',panel:'#sheet',kind:'sheet'}],
+<script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'timesheet',isMore:()=>!!(window.__app&&__app.isMore&&__app.isMore())},find:{go:k=>__app.go(k),screens:()=>__app.screens()},/*mkx*/you:{after:'.ms[data-ms=theme]',label:'Wallpaper colours',hint:'Use the colours of your wallpaper (Material You)'},store:'attendance.v1',reload:()=>__app.mk.reload(),swipe:[{sel:'#view button.row[data-a=editday]',edit:el=>el.click(),canDel:el=>__app.mk.hasDay(el.dataset.d),del:el=>__app.mk.delDay(el.dataset.d)}],/*mkx-end*/icons:{"home": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>", "log": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/></svg>", "leaves": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4\"/><path d=\"M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3\"/><path d=\"M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35\"/><path d=\"M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14\"/></svg>", "perm": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/></svg>", "ot": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/></svg>", "report": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/></svg>", "pay": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/></svg>", "setup": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/></svg>"},tabs:'#tabs',tab:'#tabs .tab',overlays:[{sel:'#modal',cls:'show',panel:'#sheet',kind:'sheet'}],
  menus:[{sel:'#msmenu',mask:'#msmask'}],view:'#view',title:'#title',dotSel:'.dot',gear:'#gear',hbtns:'#back,#mkxSearch',autoDate:true,
  screenKey:()=>(document.getElementById('title')||{}).textContent};</script>
 <!-- mkit:start · Mina's shared Material kit (same block in every app; only MKCFG changes) -->
@@ -1802,18 +1802,24 @@ function ask(msg,ok){return new Promise(res=>{
 })}
 const TABS=[['home','🏠','Home'],['log','🗓','Log'],['leaves','🌴','Leaves'],['perm','⏱','Permits'],['ot','➕','Overtime'],['report','📊','Report'],['pay','💵','Payslips'],['setup','📅','Holidays']];
 const tabIdx=v=>TABS.findIndex(t=>t[0]===v);
+/* top-level pages: every tab plus the More page */
+const isTop=v=>v==='more'||tabIdx(v)>=0;
+/* order the screen swipe follows: the pages shown on the bottom bar, then More */
+function barSeq(){const b=[...document.querySelectorAll('#tabs .tab')],s=b.filter(t=>!t.hasAttribute('data-mkx-more')&&!t.hasAttribute('data-mkx-morebtn')).map(t=>t.dataset.tab);if(!s.includes('home'))s.unshift('home');/* Home is the round button in the top bar: the swipe starts there */if(b.some(t=>t.hasAttribute('data-mkx-morebtn')))s.push('more');return s}
+/* a page kept in More sits where the More button is */
+function seqPos(v){const s=barSeq();let i=s.indexOf(v);if(i<0&&isTop(v))i=s.indexOf('more');return i}
 let prevView='home';
-function buildTabs(){$('#tabs').innerHTML=TABS.map(t=>'<button class="tab" data-tab="'+t[0]+'" data-go="'+t[0]+'">'+t[2]+'</button>').join('')}
+function buildTabs(){$('#tabs').innerHTML=TABS.filter(t=>t[0]!=='home').map(t=>'<button class="tab" data-tab="'+t[0]+'" data-go="'+t[0]+'">'+t[2]+'</button>').join('')}
 function switchTab(v,dir){
   if(v===view)return;
-  const from=tabIdx(view),to=tabIdx(v);
+  const from=seqPos(view),to=seqPos(v);
   const d=dir||(from<0||to>from?1:-1);
   try{if(view==='home')history.pushState({v:v},'');else history.replaceState({v:v},'')}catch(e){}
   view=v;render();window.scrollTo(0,0);
   const el=$('#view');el.classList.remove('anim-l','anim-r');void el.offsetWidth;el.classList.add(d>0?'anim-l':'anim-r');
 }
 function go(v){
-  if(tabIdx(v)>=0){switchTab(v);return}
+  if(isTop(v)){switchTab(v);return}
   prevView=view;view=v;try{history.pushState({v:v},'')}catch(e){}render();window.scrollTo(0,0);
 }
 const monthPicker=()=>'<div class="filters one"><div class="ms" data-mp="1"><span class="ms-l">Month</span><button type="button" class="ms-b" data-a="mpopen"><span class="ms-v">'+esc(monthTitle(ui.month))+'</span>'+ARROW+'</button></div></div>';
@@ -1881,7 +1887,7 @@ function applySelect(id,v){
 const sortOpts=a=>a.slice().sort((x,y)=>x[1].localeCompare(y[1]));
 
 /* ================= views ================= */
-const TITLES={home:'Attendance & Leave',log:'Daily Log',leaves:'Leaves',perm:'Permissions & Trips',ot:'Overtime',report:'Monthly Report',pay:'Payslips',setup:'Holidays & Schedules',settings:'Settings'};
+const TITLES={more:'More',home:'Attendance & Leave',log:'Daily Log',leaves:'Leaves',perm:'Permissions & Trips',ot:'Overtime',report:'Monthly Report',pay:'Payslips',setup:'Holidays & Schedules',settings:'Settings'};
 
 function vHome(){
   const d=todayStr(),rec=S.days[d],kind=kindOf(d),sch=schedule(d),c=rec?calc(rec):null;
@@ -2171,6 +2177,13 @@ function vOt(){
   return h+'</section>';
 }
 
+/* More: a normal page listing the pages that are not on the bottom bar */
+function vMore(){
+  const ic=(window.MKCFG&&MKCFG.icons)||{};
+  const t=[...document.querySelectorAll('#tabs .tab[data-mkx-more]')].map(b=>{const k=b.dataset.tab,i=b.querySelector('.mk-ti');
+    return '<button type="button" class="mkx-tile" data-go="'+k+'"><span class="mkx-ic" aria-hidden="true">'+(ic[k]||(i?i.innerHTML:''))+'</span><b>'+esc(TABS[tabIdx(k)][2])+'</b></button>'}).join('');
+  return '<div class="mkx-grid" style="padding:0">'+t+'</div><button type="button" class="mkx-btn" style="width:100%;margin:14px 0 0" data-a="morebar">Choose the bar buttons</button>';
+}
 function vReport(){
   const st=monthStats(ui.month);
   const leaveTxt=[];
@@ -2435,11 +2448,11 @@ function vSettings(){
 
 function render(){
   closeMs();
-  if(tabIdx(view)>=0)$('#title').innerHTML='Timesheet<span class="dot">.</span>';else $('#title').textContent=TITLES[view];
-  $('#back').classList.toggle('hide',tabIdx(view)>=0);
+  if(isTop(view))$('#title').innerHTML='Timesheet<span class="dot">.</span>';else $('#title').textContent=TITLES[view];
+  $('#back').classList.toggle('hide',isTop(view));
   $('#gear').classList.toggle('hide',view==='settings');
   document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===view;b.classList.toggle('on',on);if(on){b.setAttribute('aria-current','page');const t=$('#tabs');t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2})}else b.removeAttribute('aria-current')});
-  $('#view').innerHTML=({home:vHome,log:vLog,leaves:vLeaves,perm:vPerm,ot:vOt,report:vReport,pay:vPay,setup:vSetup,settings:vSettings})[view]();
+  $('#view').innerHTML=({home:vHome,log:vLog,leaves:vLeaves,perm:vPerm,ot:vOt,report:vReport,pay:vPay,setup:vSetup,settings:vSettings,more:vMore})[view]();
   if(view==='log'&&!sel){const t=$('#todayrow');if(t&&ui.month===todayStr().slice(0,7))t.scrollIntoView({block:'center'})}
   selBar();
   tick();
@@ -3509,6 +3522,7 @@ document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,id=t.dataset.id;
   switch(a){
+    case 'morebar':if(window.MKX){MKX.more();setTimeout(()=>{const e=document.querySelector('.mkx-pop:not([hidden]) [data-mkx=edit]');if(e)e.click()},0)}break;
     case 'mpopen':MK.pickMonth(ui.month,v=>{ui.month=v;render()});break;
     case 'mpyear':monthSheet(+t.dataset.y);break;
     case 'mppick':ui.month=t.dataset.ym;closeModal();render();break;
@@ -3677,31 +3691,34 @@ document.addEventListener('pointerdown',ev=>{
   const e=document.createElement('span');e.className='rip';e.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+x+'px;top:'+y+'px';
   b.appendChild(e);setTimeout(()=>e.remove(),650);
 },{passive:true});
+/* ---- More on the bottom bar opens the More page (not a pop-up); runs before the shared bar's own handler ---- */
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mkx-morebtn]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(sel){sel=null;selPushed=false}switchTab('more')},true);
+new MutationObserver(()=>{if(view==='more')render()}).observe($('#tabs'),{subtree:true,attributes:true,attributeFilter:['data-mkx-more']});
 /* ---- swipe the screen left/right to move between tabs ---- */
 (function(){
   let sx=0,sy=0,mode=0,on=false;const el=()=>$('#view');
   const blocked=t=>(window.__hscroll&&__hscroll(t))||$('#modal').classList.contains('show')||$('#msmenu')||sel||t.closest('input,textarea,select,.ms,#top,.fab');
   document.addEventListener('touchstart',ev=>{
-    on=false;mode=0;if(ev.touches.length!==1||tabIdx(view)<0||blocked(ev.target))return;
+    on=false;mode=0;if(ev.touches.length!==1||seqPos(view)<0||blocked(ev.target))return;
     sx=ev.touches[0].clientX;sy=ev.touches[0].clientY;on=true;el().classList.remove('snap');
   },{passive:true});
   document.addEventListener('touchmove',ev=>{
     if(!on)return;const dx=ev.touches[0].clientX-sx,dy=ev.touches[0].clientY-sy;
     if(!mode){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4)mode=1;else if(Math.abs(dy)>12){on=false;return}}
-    if(mode){const i=tabIdx(view),edge=(dx>0&&i===0)||(dx<0&&i===TABS.length-1);el().style.transform='translateX('+(dx*(edge?.12:.35))+'px)'}
+    if(mode){const i=seqPos(view),edge=(dx>0&&i===0)||(dx<0&&i===barSeq().length-1);el().style.transform='translateX('+(dx*(edge?.12:.35))+'px)'}
   },{passive:true});
   document.addEventListener('touchend',ev=>{
     if(!on||!mode){on=false;return}on=false;
-    const dx=ev.changedTouches[0].clientX-sx,i=tabIdx(view),e=el();
+    const dx=ev.changedTouches[0].clientX-sx,s=barSeq(),i=seqPos(view),e=el();
     const nxt=dx<0?i+1:i-1;
-    if(Math.abs(dx)>70&&nxt>=0&&nxt<TABS.length){e.style.transform='';switchTab(TABS[nxt][0],dx<0?1:-1)}
+    if(Math.abs(dx)>70&&nxt>=0&&nxt<s.length){e.style.transform='';switchTab(s[nxt],dx<0?1:-1)}
     else{e.classList.add('snap');e.style.transform='';setTimeout(()=>e.classList.remove('snap'),260)}
   },{passive:true});
   document.addEventListener('touchcancel',()=>{on=false;el().style.transform=''},{passive:true});
 })();
 applyTheme();
 window.__app={mk:{reload(){S=load();render()},hasDay(d){return !!S.days[d]},delDay(d){if(!S.days[d])return false;delete S.days[d];save();render();return true}},setMonth:ym=>{ui.month=ym;render()},stepOut:stepOut,backIn:backIn,checkOt:checkOt,otSnooze:otSnooze,adjust:{setLeft:setLeft,setPermLeft:setPermLeft},planItems:planItems,parseIcs:parseIcs,mergeHolidays:mergeHolidays,updateHolidays:updateHolidays,parsePayslip:parsePayslip,payCompare:payCompare,calc:calc,kindOf:kindOf,monthStats:monthStats,yearStats:yearStats,get:()=>S,set:o=>{S=o;save();render()}};
-window.__app.go=go;window.__app.screens=()=>{const V=({home:vHome,log:vLog,leaves:vLeaves,perm:vPerm,ot:vOt,report:vReport,pay:vPay,setup:vSetup,settings:vSettings}),ks=Object.keys(V),T2=(typeof TITLES!=='undefined'?TITLES:{});return ks.map(k=>{const t=(TABS.find(x=>x[0]===k)||[]),lab=k==='settings'?(T2.settings||'Settings'):(t[t.length-1]||T2[k]||k);return[k,String(lab).replace(/<[^>]*>/g,''),()=>{try{return V[k]()}catch(e){return''}}]})};
+window.__app.go=go;window.__app.view=()=>view;window.__app.isMore=()=>view==='more';window.__app.screens=()=>{const V=({home:vHome,log:vLog,leaves:vLeaves,perm:vPerm,ot:vOt,report:vReport,pay:vPay,setup:vSetup,settings:vSettings}),ks=Object.keys(V),T2=(typeof TITLES!=='undefined'?TITLES:{});return ks.map(k=>{const t=(TABS.find(x=>x[0]===k)||[]),lab=k==='settings'?(T2.settings||'Settings'):(t[t.length-1]||T2[k]||k);return[k,String(lab).replace(/<[^>]*>/g,''),()=>{try{return V[k]()}catch(e){return''}}]})};
 
 
 
@@ -3879,5 +3896,324 @@ if(D.readyState==='complete')setTimeout(start,0);else window.addEventListener('l
 })();
 </script>
 <!-- mkx2:end -->
+<script id="mk-help">
+/* help content for this app: what each screen does (? button) and the FAQ page */
+window.MKHELP={
+screens:{
+ home:{t:{en:'Home — today',ar:'الرئيسية — النهارده'},
+  d:{en:'Your working day at a glance: clock in and out, breaks, stepping out, and what is left of your leave and permission balance.',ar:'يومك في الشغل في نظرة واحدة: الحضور والانصراف، البريك، الخروج في إذن، والباقي من رصيد الإجازات والإذن.'},
+  s:[{en:'When you arrive, tap <b>Clock in</b>. A timer starts and the ring fills up until your finish time.',ar:'أول ما توصل دوس <b>Clock in</b>. العداد هيبدأ والدايرة هتتملي لحد ميعاد انصرافك.'},
+   {en:'Taking a break? Tap <b>☕ Start break</b>, then <b>End break</b> when you are back. Breaks are kept for your record only.',ar:'هتاخد بريك؟ دوس <b>☕ Start break</b> وبعدين <b>End break</b> لما ترجع. البريك بيتسجل للمعلومة بس.'},
+   {en:'Leaving for a while during the day? Tap <b>Step out</b>, then <b>Back in</b> when you return. The time is taken from your monthly permission.',ar:'خارج شوية في نص اليوم؟ دوس <b>Step out</b> وبعدين <b>Back in</b> لما ترجع. الوقت ده بيتخصم من رصيد الإذن الشهري.'},
+   {en:'At the end of the day tap <b>Clock out</b>.',ar:'في آخر اليوم دوس <b>Clock out</b>.'},
+   {en:'Forgot something or need a correction? Tap <b>Edit today</b>.',ar:'نسيت حاجة أو عايز تصلّح؟ دوس <b>Edit today</b>.'}],
+  tips:[{en:'The four boxes show what is left of annual, casual and sick leave, and of this month\'s permission.',ar:'المربعات الأربعة بتوريك الباقي من الإجازة السنوي والعارضة والمرضي، والباقي من إذن الشهر ده.'},
+   {en:'<b>Plan a Work Day</b> sets an alarm for a day off you will work. <b>Plan Overtime</b> tells the app when you will leave today.',ar:'<b>Plan a Work Day</b> بيظبطلك منبه ليوم إجازة هتشتغل فيه. <b>Plan Overtime</b> بيعرّف التطبيق إنت هتمشي إمتى النهارده.'}]},
+ log:{t:{en:'Log — every day of the month',ar:'السجل — كل أيام الشهر'},
+  d:{en:'Every day of the month with its times, leave or holiday. Use it to check or fix past days.',ar:'كل يوم في الشهر بمواعيده أو إجازته أو العطلة بتاعته. منه بتراجع أو تصلّح الأيام اللي فاتت.'},
+  s:[{en:'Pick the month at the top, and switch between <b>List</b> and <b>Calendar</b>.',ar:'اختار الشهر من فوق، واختار <b>List</b> أو <b>Calendar</b>.'},
+   {en:'Tap a day to see it, then edit its times, permissions, business trips or breaks.',ar:'دوس على أي يوم عشان تشوفه، وبعدين عدّل مواعيده أو الأذونات أو المأموريات أو البريك.'},
+   {en:'Tap the round <b>+</b> button to add or fix today.',ar:'دوس زرار <b>+</b> الدايري عشان تضيف أو تصلّح النهارده.'},
+   {en:'Press and hold a day to select several days, then record them all at once or delete them.',ar:'اضغط ضغطة طويلة على يوم عشان تختار كذا يوم، وبعدين سجّلهم كلهم مرة واحدة أو امسحهم.'}],
+  tips:[{en:'Swipe a day to the side: one way edits it, the other deletes it (with Undo).',ar:'اسحب اليوم على الجنب: ناحية بتعدّله والناحية التانية بتمسحه، وتقدر ترجّعه بـ Undo.'}]},
+ leaves:{t:{en:'Leaves',ar:'الإجازات'},
+  d:{en:'Your leave balance for the year and every leave you took, month by month.',ar:'رصيد إجازاتك في السنة وكل إجازة خدتها، شهر بشهر.'},
+  s:[{en:'Choose the year and the leave type at the top.',ar:'اختار السنة ونوع الإجازة من فوق.'},
+   {en:'Tap <b>Add leave</b>, choose the type (annual, casual, sick, unpaid or half day) and the first and last day.',ar:'دوس <b>Add leave</b> واختار النوع (سنوي، عارضة، مرضي، بدون مرتب أو نص يوم) وأول وآخر يوم.'},
+   {en:'Tap <b>Save</b>. Weekends and holidays in between are skipped automatically.',ar:'دوس <b>Save</b>. الويك إند والعطلات اللي في النص بتتشال لوحدها.'},
+   {en:'Tap a month to see the leave days in it and edit or delete one.',ar:'دوس على أي شهر عشان تشوف أيام الإجازة فيه وتعدّل أو تمسح واحدة.'}]},
+ perm:{t:{en:'Permits — permissions and business trips',ar:'الأذونات والمأموريات'},
+  d:{en:'Time you were away during work: late coming, early leaving, permissions and business trips, and how much of your free monthly permission is used.',ar:'الوقت اللي كنت فيه برّه الشغل: التأخير، الانصراف بدري، الأذونات والمأموريات، وقد إيه اتصرف من رصيد الإذن المجاني في الشهر.'},
+  s:[{en:'Pick the month, and choose what to show: permissions, business trips or both.',ar:'اختار الشهر، واختار تعرض الأذونات ولا المأموريات ولا الاتنين.'},
+   {en:'The bar shows the permission pool used by late coming, early leaving and permissions together.',ar:'الشريط بيوريك اللي اتصرف من رصيد الإذن، التأخير والانصراف بدري والأذونات مع بعض.'},
+   {en:'To add a permission or trip, open the day (from Home or Log), then use <b>Left and came back</b> or <b>Business trips</b>.',ar:'عشان تضيف إذن أو مأمورية، افتح اليوم (من الرئيسية أو السجل) واستخدم <b>Left and came back</b> أو <b>Business trips</b>.'}],
+  tips:[{en:'If the pool runs out, the extra time shows in red as salary deduction time.',ar:'لو الرصيد خلص، الوقت الزيادة بيظهر بالأحمر على إنه وقت خصم من المرتب.'}]},
+ ot:{t:{en:'Overtime',ar:'الأوفر تايم'},
+  d:{en:'The overtime of the month: after your finish time on workdays, plus work on weekends and holidays. Only complete hours count.',ar:'أوفر تايم الشهر: بعد ميعاد الانصراف في أيام الشغل، وكمان الشغل في الويك إند والعطلات. الساعات الكاملة بس هي اللي بتتحسب.'},
+  s:[{en:'Pick the month at the top.',ar:'اختار الشهر من فوق.'},
+   {en:'Read the totals for weekdays, weekends and holidays.',ar:'شوف الإجمالي لأيام الشغل والويك إند والعطلات.'},
+   {en:'Tap a day in the list to see or fix its times.',ar:'دوس على أي يوم في القايمة عشان تشوف مواعيده أو تصلّحها.'}]},
+ report:{t:{en:'Monthly report',ar:'تقرير الشهر'},
+  d:{en:'A summary of the month: late and early, permissions, overtime, leave, trips and, if you added your salary, what they are worth.',ar:'ملخص الشهر: التأخير والانصراف بدري، الأذونات، الأوفر تايم، الإجازات، المأموريات، ولو كتبت مرتبك، قيمتهم بالفلوس.'},
+  s:[{en:'Pick the month.',ar:'اختار الشهر.'},
+   {en:'To see money values, add your basic salary in Settings › Salary.',ar:'عشان تشوف القيم بالفلوس، اكتب مرتبك الأساسي في الإعدادات › Salary.'},
+   {en:'Tap <b>Monthly report (PDF)</b> to make a PDF, or <b>Export month (CSV)</b> for Excel.',ar:'دوس <b>Monthly report (PDF)</b> عشان تعمل PDF، أو <b>Export month (CSV)</b> عشان تفتحه على Excel.'}]},
+ pay:{t:{en:'Payslips',ar:'قسايم المرتب'},
+  d:{en:'Keep your payslips on the phone and compare them with your overtime.',ar:'احتفظ بقسايم مرتبك على الموبايل وقارنها بالأوفر تايم.'},
+  s:[{en:'Save the payslip from the company system as an <b>.htm</b> file.',ar:'احفظ القسيمة من سيستم الشركة كملف <b>.htm</b>.'},
+   {en:'Tap <b>Import payslip</b> and choose the file. It is read on this phone only.',ar:'دوس <b>Import payslip</b> واختار الملف. بيتقري على الموبايل ده بس.'},
+   {en:'Tap a payslip to see its details, or remove it.',ar:'دوس على أي قسيمة عشان تشوف تفاصيلها أو تمسحها.'}]},
+ setup:{t:{en:'Holidays and special schedules',ar:'العطلات والمواعيد الخاصة'},
+  d:{en:'Official holidays, and periods with different working hours such as Ramadan.',ar:'العطلات الرسمية، والفترات اللي مواعيد الشغل فيها مختلفة زي رمضان.'},
+  s:[{en:'Tap <b>Update now</b> to load Egypt\'s official holidays from the internet.',ar:'دوس <b>Update now</b> عشان تنزّل العطلات الرسمية في مصر من النت.'},
+   {en:'Tap <b>Add holiday</b> for a company holiday: give it a name, a start date and, if it is longer than a day, an end date.',ar:'دوس <b>Add holiday</b> لعطلة الشركة: اكتب اسمها وأول يوم، وآخر يوم لو أكتر من يوم.'},
+   {en:'Switch <b>Show</b> to special schedules and add a period with its own start and finish time (for example Ramadan).',ar:'غيّر <b>Show</b> للمواعيد الخاصة وضيف فترة ليها ميعاد حضور وانصراف مختلف (زي رمضان).'}]},
+ settings:{t:{en:'Settings',ar:'الإعدادات'},
+  d:{en:'Working hours, leave entitlements, salary, reminders, location reminders, backup and look.',ar:'مواعيد الشغل، رصيد الإجازات، المرتب، التنبيهات، تنبيهات المكان، النسخة الاحتياطية والشكل.'},
+  s:[{en:'Set your <b>Working hours</b> and <b>Working days</b> first: everything is counted from them.',ar:'ظبط <b>Working hours</b> و <b>Working days</b> الأول: كل الحسابات بتتعمل عليهم.'},
+   {en:'Fill in <b>Yearly entitlements</b> and the grace minutes your company allows.',ar:'املا <b>Yearly entitlements</b> ودقايق السماح اللي شركتك بتسمح بيها.'},
+   {en:'Turn on the reminders you want, then tap <b>Send a test notification</b> to check them.',ar:'شغّل التنبيهات اللي عايزها، وبعدين دوس <b>Send a test notification</b> عشان تتأكد إنها شغالة.'},
+   {en:'Turn on Google Drive backup, or use <b>Back up</b> to save a file.',ar:'شغّل النسخة الاحتياطية على Google Drive، أو استخدم <b>Back up</b> عشان تحفظ ملف.'}]},
+ more:{t:{en:'More',ar:'المزيد'},
+  d:{en:'The pages that do not fit on the bottom bar.',ar:'الصفحات اللي مش موجودة في الشريط اللي تحت.'},
+  s:[{en:'Tap a page to open it.',ar:'دوس على أي صفحة عشان تفتحها.'},
+   {en:'Tap <b>Choose the bar buttons</b> to pick which pages sit on the bottom bar (up to 4).',ar:'دوس <b>Choose the bar buttons</b> عشان تختار الصفحات اللي تبقى في الشريط اللي تحت (لحد 4).'}]}
+},
+cats:{},
+faq:[
+ {c:'home',q:{en:'How do I clock in and out?',ar:'أسجّل حضور وانصراف إزاي؟'},k:'attendance حضور انصراف بصمة',
+  s:[{en:'Open <b>Home</b> (the round house button at the top).',ar:'افتح <b>الرئيسية</b> (زرار البيت الدايري فوق).'},{en:'Tap <b>Clock in</b> when you arrive.',ar:'دوس <b>Clock in</b> أول ما توصل.'},{en:'Tap <b>Clock out</b> when you leave.',ar:'دوس <b>Clock out</b> وإنت ماشي.'}],
+  tips:[{en:'Turn on the morning and afternoon reminders in Settings so you never forget.',ar:'شغّل تنبيه الصبح وبعد الضهر من الإعدادات عشان متنساش.'}]},
+ {c:'home',q:{en:'I forgot to clock in or out. How do I fix it?',ar:'نسيت أسجّل حضور أو انصراف، أصلّحه إزاي؟'},k:'edit fix forgot نسيت تعديل',
+  s:[{en:'For today, tap <b>Edit today</b> on Home. For another day, open <b>Log</b> and tap the day.',ar:'لو النهارده، دوس <b>Edit today</b> في الرئيسية. لو يوم تاني، افتح <b>السجل</b> ودوس على اليوم.'},{en:'Type the right <b>Clock in</b> and <b>Clock out</b> times.',ar:'اكتب ميعاد <b>Clock in</b> و <b>Clock out</b> الصح.'},{en:'Tap <b>Save</b>. Late, early and overtime are worked out again.',ar:'دوس <b>Save</b>. التأخير والانصراف بدري والأوفر تايم بيتحسبوا من جديد.'}]},
+ {c:'home',q:{en:'How do I record a break?',ar:'أسجّل البريك إزاي؟'},k:'break استراحة بريك',
+  s:[{en:'While clocked in, tap <b>☕ Start break</b> on Home.',ar:'وإنت مسجّل حضور، دوس <b>☕ Start break</b> في الرئيسية.'},{en:'When you are back, tap <b>End break</b>.',ar:'لما ترجع دوس <b>End break</b>.'}],
+  tips:[{en:'Breaks do not change late, early or overtime. You can get a reminder to end the break: Settings › Remind me to end my break.',ar:'البريك مش بيغيّر التأخير ولا الانصراف بدري ولا الأوفر تايم. تقدر تخلي التطبيق يفكرك تنهي البريك: الإعدادات › Remind me to end my break.'}]},
+ {c:'perm',q:{en:'How do I record a permission (leaving and coming back)?',ar:'أسجّل إذن (خرجت ورجعت) إزاي؟'},k:'permission إذن خروج step out',
+  s:[{en:'When you leave, tap <b>Step out</b> on Home.',ar:'وإنت خارج، دوس <b>Step out</b> في الرئيسية.'},{en:'When you come back, tap <b>Back in</b>.',ar:'لما ترجع، دوس <b>Back in</b>.'},{en:'Forgot? Open the day, and under <b>Left and came back (permission)</b> add the from and to times.',ar:'نسيت؟ افتح اليوم، وتحت <b>Left and came back (permission)</b> ضيف ميعاد الخروج والرجوع.'}]},
+ {c:'perm',q:{en:'How do I record a business trip?',ar:'أسجّل مأمورية إزاي؟'},k:'trip mission مأمورية',
+  s:[{en:'Open the day from Home (<b>Edit today</b>) or from Log.',ar:'افتح اليوم من الرئيسية (<b>Edit today</b>) أو من السجل.'},{en:'Under <b>Business trips</b>, add the from and to times.',ar:'تحت <b>Business trips</b> ضيف ميعاد البداية والنهاية.'},{en:'Tap <b>Save</b>. Trip time is not taken from your permission pool.',ar:'دوس <b>Save</b>. وقت المأمورية مش بيتخصم من رصيد الإذن.'}]},
+ {c:'perm',q:{en:'How is the free permission pool counted?',ar:'رصيد الإذن المجاني بيتحسب إزاي؟'},k:'pool grace late early تأخير سماح',
+  a:{en:'Each month you have a number of permission hours (Settings › Yearly entitlements). Late coming, early leaving and permissions are all taken from it.',ar:'كل شهر ليك عدد ساعات إذن (الإعدادات › Yearly entitlements). التأخير والانصراف بدري والأذونات كلهم بيتخصموا منه.'},
+  s:[{en:'Being late or early by up to the grace minutes is accepted.',ar:'التأخير أو الانصراف بدري في حدود دقايق السماح مقبول.'},{en:'Beyond the grace, the full time counts, rounded up to 30 minutes.',ar:'لو عدّى السماح، الوقت كله بيتحسب، ويتقرّب لأعلى لأقرب 30 دقيقة.'},{en:'When the pool is used up, the rest shows as salary deduction time.',ar:'لما الرصيد يخلص، الباقي بيظهر كوقت خصم من المرتب.'}]},
+ {c:'leaves',q:{en:'How do I add a leave?',ar:'أضيف إجازة إزاي؟'},k:'vacation annual casual sick إجازة',
+  s:[{en:'Open <b>Leaves</b>.',ar:'افتح <b>الإجازات</b>.'},{en:'Tap <b>Add leave</b> and choose the type.',ar:'دوس <b>Add leave</b> واختار النوع.'},{en:'Pick the first and last day.',ar:'اختار أول وآخر يوم.'},{en:'Tap <b>Save</b>. Weekends and holidays in between are not counted.',ar:'دوس <b>Save</b>. الويك إند والعطلات اللي في النص مش بتتحسب.'}]},
+ {c:'leaves',q:{en:'How do I record a half day?',ar:'أسجّل نص يوم إزاي؟'},k:'half day نص يوم',
+  s:[{en:'Open the day (or tap <b>Add leave</b>).',ar:'افتح اليوم (أو دوس <b>Add leave</b>).'},{en:'In <b>Day type</b> choose the morning or afternoon half day.',ar:'من <b>Day type</b> اختار نص يوم الصبح أو بعد الضهر.'},{en:'Add your clock in or out time and tap <b>Save</b>. Half a day is taken from your annual leave.',ar:'ضيف ميعاد الحضور أو الانصراف ودوس <b>Save</b>. نص يوم بيتخصم من السنوي.'}]},
+ {c:'leaves',q:{en:'My leave balance is wrong. How do I correct it?',ar:'رصيد الإجازات غلط، أصلّحه إزاي؟'},k:'balance adjust رصيد تعديل',
+  s:[{en:'Open <b>Settings</b>.',ar:'افتح <b>الإعدادات</b>.'},{en:'Tap <b>⚖️ Adjust balances</b>.',ar:'دوس <b>⚖️ Adjust balances</b>.'},{en:'Type what is really left of each leave and save.',ar:'اكتب الباقي فعلاً من كل إجازة واحفظ.'}]},
+ {c:'log',q:{en:'How do I record or delete several days at once?',ar:'أسجّل أو أمسح كذا يوم مرة واحدة إزاي؟'},k:'select bulk multiple تحديد',
+  s:[{en:'Open <b>Log</b>.',ar:'افتح <b>السجل</b>.'},{en:'Press and hold the first day, then tap the other days.',ar:'اضغط ضغطة طويلة على أول يوم، وبعدين دوس على باقي الأيام.'},{en:'Tap <b>Record</b> to give them all the same times or type, or the delete button to remove them.',ar:'دوس <b>Record</b> عشان تديهم كلهم نفس المواعيد أو النوع، أو زرار المسح عشان تمسحهم.'}]},
+ {c:'ot',q:{en:'How is overtime counted?',ar:'الأوفر تايم بيتحسب إزاي؟'},k:'overtime أوفر إضافي',
+  s:[{en:'On a workday, the time after your finish time counts.',ar:'في يوم الشغل، الوقت اللي بعد ميعاد الانصراف بيتحسب.'},{en:'On weekends and holidays, all the hours you worked count.',ar:'في الويك إند والعطلات، كل الساعات اللي اشتغلتها بتتحسب.'},{en:'Only complete hours are counted. Add your salary and rates in Settings to see the money.',ar:'الساعات الكاملة بس هي اللي بتتحسب. اكتب مرتبك والنسب في الإعدادات عشان تشوف الفلوس.'}]},
+ {c:'home',q:{en:'How do I plan overtime or a work day off?',ar:'أخطط لأوفر تايم أو ليوم شغل في إجازة إزاي؟'},k:'plan alarm منبه خطة',
+  s:[{en:'On Home, tap <b>Plan Overtime</b>, choose the date and when you will leave, and save. The app reminds you.',ar:'في الرئيسية دوس <b>Plan Overtime</b>، اختار اليوم وهتمشي إمتى، واحفظ. التطبيق هيفكرك.'},{en:'For a weekend or holiday you will work, tap <b>Plan a Work Day</b>, choose the day and the alarm time, and save.',ar:'لو هتشتغل في ويك إند أو عطلة، دوس <b>Plan a Work Day</b>، اختار اليوم وميعاد المنبه، واحفظ.'}]},
+ {c:'report',q:{en:'How do I get the monthly report as PDF or Excel?',ar:'أطلّع تقرير الشهر PDF أو Excel إزاي؟'},k:'pdf csv excel export تقرير',
+  s:[{en:'Open <b>Report</b> (from More if it is not on the bar).',ar:'افتح <b>Report</b> (من المزيد لو مش في الشريط).'},{en:'Pick the month.',ar:'اختار الشهر.'},{en:'Tap <b>Monthly report (PDF)</b> or <b>Export month (CSV)</b>, choose what to include, and share or save it.',ar:'دوس <b>Monthly report (PDF)</b> أو <b>Export month (CSV)</b>، اختار اللي يتحط فيه، وشاركه أو احفظه.'}]},
+ {c:'setup',q:{en:'How do I add the official holidays?',ar:'أضيف العطلات الرسمية إزاي؟'},k:'holiday عطلة رسمية',
+  s:[{en:'Open <b>Holidays</b> (from More).',ar:'افتح <b>Holidays</b> (من المزيد).'},{en:'Tap <b>Update now</b>. Egypt\'s holidays are loaded and refreshed about once a week.',ar:'دوس <b>Update now</b>. عطلات مصر بتنزل وبتتحدّث تقريباً كل أسبوع.'},{en:'For a company holiday tap <b>Add holiday</b>.',ar:'لعطلة الشركة دوس <b>Add holiday</b>.'}]},
+ {c:'setup',q:{en:'My working hours change in Ramadan. What do I do?',ar:'مواعيد شغلي بتتغير في رمضان، أعمل إيه؟'},k:'ramadan schedule رمضان مواعيد',
+  s:[{en:'Open <b>Holidays</b> and set <b>Show</b> to special schedules.',ar:'افتح <b>Holidays</b> وخلي <b>Show</b> على المواعيد الخاصة.'},{en:'Tap <b>Add special schedule</b>.',ar:'دوس <b>Add special schedule</b>.'},{en:'Give it a name, the dates, and the start and finish times, then save.',ar:'اكتب اسمها والتواريخ وميعاد الحضور والانصراف، واحفظ.'}]},
+ {c:'pay',q:{en:'How do I import my payslip?',ar:'أدخّل قسيمة المرتب إزاي؟'},k:'payslip salary قسيمة مرتب',
+  s:[{en:'Save the payslip from the company system as an .htm file.',ar:'احفظ القسيمة من سيستم الشركة كملف htm.'},{en:'Open <b>Payslips</b> and tap <b>Import payslip</b>.',ar:'افتح <b>Payslips</b> ودوس <b>Import payslip</b>.'},{en:'Choose the file. You can then use its basic salary for the report.',ar:'اختار الملف. بعدها تقدر تستخدم المرتب الأساسي اللي فيها في التقرير.'}]},
+ {c:'settings',q:{en:'How do I get a reminder when I reach or leave work?',ar:'إزاي يجيلي تنبيه لما أوصل الشغل أو أمشي؟'},k:'location gps gate مكان بوابة',
+  s:[{en:'Stand at the work entrance.',ar:'اقف عند بوابة الشغل.'},{en:'Open <b>Settings › Location reminders</b> and turn it on.',ar:'افتح <b>الإعدادات › Location reminders</b> وشغّلها.'},{en:'Tap <b>📍 Set the work gate to where I am now</b> and allow location all the time.',ar:'دوس <b>📍 Set the work gate to where I am now</b> واسمح بالمكان طول الوقت.'}],
+  tips:[{en:'Works in the installed Android app. The phone may take a minute or two to notice.',ar:'شغالة في تطبيق الأندرويد بس. الموبايل ممكن ياخد دقيقة أو اتنين عشان يحس.'}]},
+ {c:'settings',q:{en:'How do I back up my data or move it to a new phone?',ar:'أعمل نسخة احتياطية أو أنقل بياناتي لموبايل جديد إزاي؟'},k:'backup restore drive نسخة',
+  s:[{en:'Open <b>Settings</b>.',ar:'افتح <b>الإعدادات</b>.'},{en:'Turn on <b>Google Drive backup</b>, or tap <b>Back up</b> to save a file.',ar:'شغّل <b>Google Drive backup</b>، أو دوس <b>Back up</b> عشان تحفظ ملف.'},{en:'On the new phone, open Settings › <b>Restore</b> and choose the file (or sign in to the same Google account).',ar:'على الموبايل الجديد، افتح الإعدادات › <b>Restore</b> واختار الملف (أو ادخل بنفس حساب جوجل).'}]},
+ {c:'settings',q:{en:'How do I change the language or the theme?',ar:'أغيّر اللغة أو الشكل إزاي؟'},k:'language theme dark لغة ثيم غامق',
+  s:[{en:'Open <b>Settings › Appearance</b>.',ar:'افتح <b>الإعدادات › Appearance</b>.'},{en:'Choose the language, and the theme: light, dark or follow the phone.',ar:'اختار اللغة، والشكل: فاتح أو غامق أو زي الموبايل.'},{en:'Turn on <b>Wallpaper colours</b> to take the colours of your wallpaper.',ar:'شغّل <b>Wallpaper colours</b> عشان التطبيق ياخد ألوان خلفية موبايلك.'}]},
+ {c:'more',q:{en:'How do I choose the pages on the bottom bar?',ar:'أختار الصفحات اللي في الشريط اللي تحت إزاي؟'},k:'bar more tabs شريط المزيد',
+  s:[{en:'Open <b>More</b>.',ar:'افتح <b>المزيد</b>.'},{en:'Tap <b>Choose the bar buttons</b>.',ar:'دوس <b>Choose the bar buttons</b>.'},{en:'Tick up to 4 pages and tap Done. Home is always the round button at the top.',ar:'علّم على 4 صفحات بالكتير ودوس Done. الرئيسية دايماً زرار دايري فوق.'}]},
+ {c:'',q:{en:'How do I move between pages?',ar:'أتنقل بين الصفحات إزاي؟'},k:'swipe navigate سحب تنقل',
+  s:[{en:'Tap a page on the bottom bar, or swipe the screen left or right.',ar:'دوس على صفحة من الشريط اللي تحت، أو اسحب الشاشة يمين أو شمال.'},{en:'Pages that do not fit on the bar are in <b>More</b>.',ar:'الصفحات اللي مش في الشريط موجودة في <b>المزيد</b>.'},{en:'The round house button at the top always takes you Home.',ar:'زرار البيت الدايري اللي فوق دايماً بيرجعك للرئيسية.'}]},
+ {c:'',q:{en:'How do I search the app?',ar:'أدوّر في التطبيق إزاي؟'},k:'search find بحث',
+  s:[{en:'Tap the round search button at the top.',ar:'دوس زرار البحث الدايري اللي فوق.'},{en:'Type a page, a setting or a date.',ar:'اكتب اسم صفحة أو إعداد أو تاريخ.'},{en:'Tap a result to open it.',ar:'دوس على النتيجة عشان تفتحها.'}]}
+]};
+Object.assign(window.MKCFG,{
+ /* Android back: go Home first, then leave the app */
+ home:()=>{if(__app.view()==='home')return false;__app.go('home');return true},
+ help:{name:'Timesheet',at:'#mkxSearch',
+  home:{go:()=>__app.go('home'),on:()=>__app.view()==='home'},
+  cur:()=>__app.view(),
+  settings:{find:'.ms[data-ms=theme]',root:'#view'}}
+});
+</script>
+<!-- mkhelp:start · shared help: round Home and ? buttons in the top bar, a help pop-up for the screen you are on, and a FAQ page with search (opened from Settings). Same block in every app; configure through MKCFG.help, write the content in window.MKHELP. -->
+<style>
+.mkh-hb:not(#mk-z){display:inline-grid!important;place-items:center;padding:0!important;cursor:pointer;flex:none;font:inherit}
+/* four round buttons have to fit next to the title on a small phone */
+.mkh-row:not(#mk-z):not(#mk-z){gap:6px!important;column-gap:6px!important}
+.mkh-row>.mk-hbtn:not(#mk-z):not(#mk-z):not(#mk-z),.mkh-row>.ib:not(#mk-z):not(#mk-z):not(#mk-z){width:42px!important;height:42px!important;min-width:42px!important;margin-inline:0!important}
+.mkh-row>.mk-hbtn svg{width:21px;height:21px}
+@media (max-width:379px){.mkh-row:not(#mk-z):not(#mk-z){gap:4px!important;column-gap:4px!important}.mkh-row>.mk-hbtn:not(#mk-z):not(#mk-z):not(#mk-z),.mkh-row>.ib:not(#mk-z):not(#mk-z):not(#mk-z){width:40px!important;height:40px!important;min-width:40px!important}.mkh-bar .mk-title:not(#mk-z):not(#mk-z):not(#mk-z),.mkh-bar h1:not(#mk-z):not(#mk-z):not(#mk-z){font-size:clamp(19px,5.9vw,32px)!important}}
+.mkh-bar .mk-title:not(#mk-z):not(#mk-z),.mkh-bar h1:not(#mk-z):not(#mk-z){font-size:clamp(21px,6.6vw,32px)!important;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkh-bar.mk-glass .mk-title:not(#mk-z):not(#mk-z),.mkh-bar.mk-glass h1:not(#mk-z):not(#mk-z){font-size:min(25px,6.2vw)!important}
+.mkh-hb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mkh-hb.on:not(#mk-z):not(#mk-z):not(#mk-z){background:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)))!important;color:var(--mk-on,var(--on,var(--on-accent,#fff)))!important;border-color:transparent!important}
+.mkh-pop{position:fixed;inset:0;z-index:2147483001;background:color-mix(in srgb,var(--mk-bg,var(--bg,#f1f4f9)) 40%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}.mkh-pop[hidden]{display:none}
+.mkh-box{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:560px;margin:0 auto;max-height:min(80vh,680px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--mk-card,var(--card,#fff));color:var(--mk-ink,var(--ink,var(--text,#0a1a33)));border:1px solid var(--mk-line,var(--line,#e0e6ef));border-radius:28px;padding:8px 16px 16px;box-shadow:0 24px 60px rgba(4,12,30,.35),0 6px 16px rgba(4,12,30,.18);font:inherit;text-align:start}
+.mkh-t{display:flex;align-items:center;gap:12px;padding:8px 0 2px;position:sticky;top:-8px;background:inherit;z-index:1}
+.mkh-t h2{flex:1;min-width:0;margin:0;font-size:21px;line-height:1.25;font-weight:800}
+.mkh-ic:not(#mk-z){width:44px;height:44px;min-width:0;max-width:none;padding:0;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--mk-tint,var(--tint,var(--soft,#dce7f8)));color:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)))}
+.mkh-ic svg,.mkh-x svg,.mkh-set svg,.mkh-srch svg,.mkh-q svg,.mkh-rel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mkh-x{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+.mkh-x:active,.mkh-rel button:active{background:var(--mk-soft,color-mix(in srgb,currentColor 9%,transparent))}
+[dir=rtl] .mkh-x.bk svg,[dir=rtl] .mkh-rel .mkh-go svg{transform:scaleX(-1)}
+.mkh-d{color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))));font-size:15px;line-height:1.6;margin:8px 2px 14px}
+.mkh-sub{font-size:13px;font-weight:700;color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))));margin:18px 2px 10px}
+.mkh-steps{list-style:none;counter-reset:mkh;margin:0;padding:0;display:grid;gap:12px}
+.mkh-steps li{counter-increment:mkh;display:flex;gap:12px;align-items:flex-start;line-height:1.55;font-size:15px}
+.mkh-steps li::before{content:counter(mkh);flex:none;width:28px;height:28px;margin-top:-2px;border-radius:50%;background:var(--mk-tint,var(--tint,var(--soft,#dce7f8)));color:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)));display:grid;place-items:center;font-weight:800;font-size:14px}
+.mkh-tips{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.mkh-tips li{position:relative;padding-inline-start:18px;line-height:1.55;font-size:14px;color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))))}
+.mkh-tips li::before{content:'';position:absolute;inset-inline-start:4px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)))}
+.mkh-rel{display:grid;gap:4px;margin:0 -6px}
+.mkh-rel button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:600;text-align:start;padding:8px 10px;border-radius:14px;cursor:pointer}
+.mkh-rel button>span{flex:1}.mkh-rel .mkh-go{color:var(--mk-mute,var(--mute,#55647c));display:grid}
+.mkh-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:16px 0 0;min-height:50px;border-radius:999px;border:0;background:var(--mk-tint,var(--tint,var(--soft,#dce7f8)));color:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)));font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.mkh-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mkh-page{position:fixed;inset:0;z-index:2147482990;background:var(--mk-bg,var(--bg,#f1f4f9));color:var(--mk-ink,var(--ink,var(--text,#0a1a33)));overflow:auto;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom));text-align:start;font:inherit}
+.mkh-page[hidden]{display:none}
+.mkh-top{position:sticky;top:0;z-index:2;background:var(--mk-bg,var(--bg,#f1f4f9));padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.mkh-tr{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto}
+.mkh-tr h1{flex:1;min-width:0;margin:0;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.4px}
+.mkh-tr h1 small{display:block;font-size:14px;font-weight:600;letter-spacing:0;color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))))}
+.mkh-srch{display:flex;align-items:center;gap:6px;max-width:720px;margin:12px auto 0;height:54px;box-sizing:border-box;border-radius:999px;background:var(--mk-card,var(--card,#fff));border:1px solid var(--mk-line,var(--line,#e0e6ef));padding:0 6px 0 16px;color:var(--mk-mute,var(--mute,#55647c))}
+[dir=rtl] .mkh-srch{padding:0 16px 0 6px}
+.mkh-srch input{flex:1;min-width:0;height:50px;border:0!important;background:none!important;box-shadow:none!important;outline:0;font:inherit;font-size:16px;color:var(--mk-ink,var(--ink,var(--text,#0a1a33)));padding:0;margin:0}
+.mkh-srch input::-webkit-search-cancel-button{display:none}
+.mkh-chips{display:flex;gap:8px;overflow-x:auto;max-width:720px;margin:12px auto 0;padding:0 0 2px;scrollbar-width:none}.mkh-chips::-webkit-scrollbar{display:none}
+.mkh-chips button{flex:none;border:1px solid var(--mk-line,var(--line,#e0e6ef));background:var(--mk-card,var(--card,#fff));color:inherit;border-radius:999px;padding:0 16px;min-height:40px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.mkh-chips button.on{background:var(--mk-acc,var(--acc,var(--accent,#0d3b8c)));color:var(--mk-on,var(--on,var(--on-accent,#fff)));border-color:transparent}
+.mkh-list{max-width:720px;margin:6px auto 0;padding:0 12px;display:grid;gap:10px}
+.mkh-list .mkh-sub{margin:14px 6px 2px}
+.mkh-q{background:var(--mk-card,var(--card,#fff));border:1px solid var(--mk-line,var(--line,#e0e6ef));border-radius:20px;overflow:hidden}
+.mkh-q summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;box-sizing:border-box;cursor:pointer;font-weight:700;font-size:16px;line-height:1.4}
+.mkh-q summary::-webkit-details-marker{display:none}
+.mkh-q summary .mkh-ic:not(#mk-z){width:38px;height:38px}.mkh-q summary .mkh-ic svg{width:20px;height:20px}
+.mkh-q summary>span:not(.mkh-ic){flex:1;min-width:0}
+.mkh-q summary .mkh-ch{flex:none;display:grid;color:var(--mk-mute,var(--mute,#55647c));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.mkh-q[open] summary .mkh-ch{transform:rotate(180deg)}
+.mkh-a{padding:2px 16px 18px}
+.mkh-a .mkh-d{margin-top:0}
+.mkh-q[open] .mkh-a{animation:mkhIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes mkhIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mkh-none{text-align:center;padding:40px 20px;color:var(--mk-mute,var(--mute,#55647c));line-height:1.6}
+.mkh-page mark,.mkh-pop mark{background:color-mix(in srgb,var(--mk-acc,var(--acc,#0d3b8c)) 22%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.mkh-set:not(#mk-z){display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border-radius:20px;border:1px solid var(--mk-line,var(--line,#e0e6ef));background:var(--mk-card,var(--card,#fff));color:var(--mk-ink,var(--ink,var(--text,#0a1a33)));font:inherit;text-align:start;cursor:pointer;min-height:68px;box-shadow:none}
+.mkh-set>span:not(.mkh-ic){flex:1;min-width:0}.mkh-set b{display:block;font-size:16px}.mkh-set small{display:block;margin-top:2px;font-size:13px;color:var(--mk-mute,var(--mute,var(--muted,var(--mut,#55647c))))}
+.mkh-set .mkh-go{color:var(--mk-mute,var(--mute,#55647c));display:grid}[dir=rtl] .mkh-set .mkh-go svg{transform:scaleX(-1)}
+.mkh-set:active{transform:scale(.99)}
+</style>
+<script>
+(function(){'use strict';
+const C=window.MKCFG||{},H=C.help;if(!H)return;
+const D=document,R=D.documentElement,q=(s,r)=>(r||D).querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)');
+const ar=()=>H.lang?H.lang()==='ar':getComputedStyle(R).direction==='rtl';
+const L=o=>o==null?'':typeof o==='string'?o:(ar()?(o.ar!=null?o.ar:o.en):(o.en!=null?o.en:o.ar))||'';
+const T=(en,a)=>ar()?a:en;
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I={
+ home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.5 9.2V20h4.6v-5.6h3.8V20h4.6V9.2"/></svg>',
+ help:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4"/><path d="M12 17.4h.01" stroke-width="2.8"/></svg>',
+ x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+ search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+ down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+ go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+ book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg>'
+};
+const M=()=>window.MKHELP||{screens:{},faq:[]};
+/* the text here is already in the right language: keep the apps' own translators away from it */
+const noTr=el=>{el.setAttribute('translate','no');el.setAttribute('data-notr','');el.classList.add('notr')};
+const haptic=k=>{try{if(window.MK&&MK.haptic)MK.haptic(k||'tap')}catch(e){}};
+
+/* ---------- round buttons in the top bar: Home (if the app wants it) and ? ---------- */
+let hb=null,qb=null;
+function mkBtn(id,ic,label,cls){const b=D.createElement('button');b.type='button';b.id=id;noTr(b);b.className='mk-hbtn mkh-hb'+(cls?' '+cls:'');b.innerHTML=ic;b.setAttribute('aria-label',label);return b}
+function placeBtns(){const at=H.at&&q(H.at);if(!at)return;
+ if(H.home&&(!hb||!hb.isConnected)){hb=q('#mkhHome')||mkBtn('mkhHome',I.home,T('Home','الرئيسية'),H.homeCls);hb.addEventListener('click',()=>{haptic('tick');H.home.go();setTimeout(sync,60)});}
+ if(!qb||!qb.isConnected){qb=q('#mkhHelp')||mkBtn('mkhHelp',I.help,T('Help for this screen','مساعدة للشاشة دي'),H.homeCls);qb.addEventListener('click',()=>{haptic('tap');openHelp(qb)});}
+ if(hb&&hb.nextElementSibling!==qb)at.parentNode.insertBefore(hb,at);
+ if(qb.nextElementSibling!==at)at.parentNode.insertBefore(qb,at);
+ if(hb&&hb.parentNode!==at.parentNode)at.parentNode.insertBefore(hb,qb);
+ at.parentNode.classList.add('mkh-row');const bar=at.closest('.mk-appbar')||at.closest('header');if(bar)bar.classList.add('mkh-bar');
+ sync()}
+function sync(){
+ /* first-run screens (language pick…) have no top buttons */
+ if(H.hide){const h=!!H.hide();[hb,qb].forEach(x=>{if(x&&x.hidden!==h){x.hidden=h;if(h)x.style.setProperty('display','none','important');else x.style.removeProperty('display')}})}
+ if(hb&&H.home.on){const on=!!H.home.on();if(hb.classList.contains('on')!==on){hb.classList.toggle('on',on);if(on)hb.setAttribute('aria-current','page');else hb.removeAttribute('aria-current')}}
+ if(hb){const w=T('Home','الرئيسية');if(hb.getAttribute('aria-label')!==w)hb.setAttribute('aria-label',w)}
+ if(qb){const w=T('Help for this screen','مساعدة للشاشة دي');if(qb.getAttribute('aria-label')!==w)qb.setAttribute('aria-label',w)}}
+const later=()=>setTimeout(()=>{placeBtns();sync();setCard()},60);
+['click','popstate','hashchange','touchend'].forEach(ev=>window.addEventListener(ev,later,{passive:true}));
+
+/* ---------- pop-up that grows from the button, centred on the screen ---------- */
+const STACK=[];
+function makePop(label){const box=D.createElement('div');box.className='mkh-pop';noTr(box);box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',label);
+ const panel=D.createElement('div');panel.className='mkh-box';box.appendChild(panel);D.body.appendChild(box);
+ const P={box,panel,from:null,anim:null,closing:false,kind:'pop'};
+ const run=open=>{if(P.anim)P.anim.forEach(a=>a.cancel());if(RM.matches||!panel.animate)return Promise.resolve();
+  const b=(P.from&&P.from.isConnected?P.from:panel).getBoundingClientRect(),p=panel.getBoundingClientRect(),cx=b.left+b.width/2-p.left,cy=b.top+b.height/2-p.top,r=Math.max(8,Math.min(b.width,b.height)/2),
+   Rr=Math.hypot(Math.max(Math.abs(cx),Math.abs(p.width-cx)),Math.max(Math.abs(cy),Math.abs(p.height-cy)))+8,c0=`circle(${r}px at ${cx}px ${cy}px)`,c1=`circle(${Rr}px at ${cx}px ${cy}px)`,k=open?[c0,c1]:[c1,c0],d=open?380:260;
+  P.anim=[panel.animate([{clipPath:k[0],opacity:open?.6:1},{clipPath:k[1],opacity:open?1:.4}],{duration:d,easing:open?'cubic-bezier(.2,.9,.25,1)':'cubic-bezier(.4,0,.8,.4)',fill:'both'}),box.animate([{opacity:open?0:1},{opacity:open?1:0}],{duration:d,easing:'ease',fill:'both'})];
+  return P.anim[0].finished.catch(()=>{})};
+ P.open=from=>{hookBack();P.from=from||null;P.closing=false;box.hidden=false;D.body.style.overflow='hidden';if(!STACK.includes(P))STACK.push(P);panel.scrollTop=0;
+  run(true).then(()=>{if(P.anim&&!P.closing){P.anim.forEach(a=>a.cancel());P.anim=null}})};
+ P.close=()=>{if(box.hidden||P.closing)return;P.closing=true;const i=STACK.indexOf(P);if(i>=0)STACK.splice(i,1);const a=D.activeElement;if(a&&box.contains(a))a.blur();
+  run(false).then(()=>{box.hidden=true;P.closing=false;if(!STACK.length)D.body.style.overflow='';if(P.anim){P.anim.forEach(a=>a.cancel());P.anim=null}})};
+ box.addEventListener('click',e=>{if(e.target===box)P.close()});
+ box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();P.close()}});
+ return P}
+/* Android back (and Escape) closes the top help layer first */
+function hookBack(){if(!window.MK||MK.__mkh)return;const ob=MK.back;MK.back=function(){const p=STACK[STACK.length-1];if(p){p.close();return true}return ob?ob.apply(this,arguments):false};MK.__mkh=1}
+D.addEventListener('keydown',e=>{if(e.key==='Escape'&&STACK.length){e.preventDefault();STACK[STACK.length-1].close()}});
+
+/* ---------- help for the screen you are on ---------- */
+let HP=null;
+const stepsHtml=s=>s&&s.length?`<ol class="mkh-steps">${s.map(x=>`<li><span>${L(x)}</span></li>`).join('')}</ol>`:'';
+const tipsHtml=s=>s&&s.length?`<ul class="mkh-tips">${s.map(x=>`<li>${L(x)}</li>`).join('')}</ul>`:'';
+function curKey(){let k='';try{k=H.cur?H.cur():''}catch(e){}const S=M().screens||{};return S[k]?k:(S._?'_':k)}
+function openHelp(btn){const S=M().screens||{},k=curKey(),s=S[k]||{t:T('Help','مساعدة'),d:T('Open the questions and answers to learn how to use the app.','افتح الأسئلة والأجوبة عشان تعرف تستخدم التطبيق إزاي.')};
+ if(!HP){HP=makePop(T('Help','مساعدة'));HP.panel.addEventListener('click',e=>{const b=e.target.closest('[data-mkh]');if(!b)return;const a=b.dataset.mkh;
+  if(a==='close')HP.close();else if(a==='faq'){HP.close();openFaq({cat:HP.k})}else if(a==='q'){HP.close();openFaq({open:+b.dataset.i})}})}
+ HP.k=k;const rel=(M().faq||[]).map((f,i)=>[f,i]).filter(([f])=>f.c===k).slice(0,5);
+ HP.panel.innerHTML=`<div class="mkh-t"><span class="mkh-ic">${I.help}</span><h2>${E(L(s.t))}</h2><button type="button" class="mkh-x" data-mkh="close" aria-label="${E(T('Close','إغلاق'))}">${I.x}</button></div>`+
+  (s.d?`<p class="mkh-d">${L(s.d)}</p>`:'')+
+  (s.s&&s.s.length?`<div class="mkh-sub">${E(T('How to use it','إزاي تستخدمها'))}</div>${stepsHtml(s.s)}`:'')+
+  (s.tips&&s.tips.length?`<div class="mkh-sub">${E(T('Good to know','حاجات مفيدة'))}</div>${tipsHtml(s.tips)}`:'')+
+  (rel.length?`<div class="mkh-sub">${E(T('Common questions','أسئلة شائعة'))}</div><div class="mkh-rel">${rel.map(([f,i])=>`<button type="button" data-mkh="q" data-i="${i}"><span>${E(L(f.q))}</span><i class="mkh-go">${I.go}</i></button>`).join('')}</div>`:'')+
+  `<button type="button" class="mkh-btn" data-mkh="faq">${I.book}${E(T('All questions (FAQ)','كل الأسئلة (FAQ)'))}</button>`;
+ HP.box.setAttribute('aria-label',L(s.t));HP.open(btn)}
+
+/* ---------- FAQ page: search, filter by screen, answers with numbered steps ---------- */
+const N=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640\u0300-\u036f]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+let FP=null,fCat='',fOpen=-1;
+function catsOf(){const S=M().screens||{},F=M().faq||[],seen=[];F.forEach(f=>{if(f.c&&!seen.includes(f.c))seen.push(f.c)});const cl=M().cats||{};return seen.map(c=>[c,L(cl[c])||L((S[c]||{}).t).split(' — ')[0]||c])}
+function mark(txt,words){let h=E(txt);if(!words.length)return h;const n=N(txt);/* highlight only when the plain text matches as-is */
+ words.forEach(w=>{if(w.length<2)return;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(re,'<mark>$1</mark>')});return n?h:E(txt)}
+function faqList(){const F=M().faq||[],inp=q('input',FP),qs=N(inp.value),words=qs?qs.split(' '):[],raw=inp.value.trim().split(/\s+/).filter(Boolean);
+ const hits=F.map((f,i)=>[f,i]).filter(([f])=>{if(fCat&&!qs&&f.c!==fCat)return false;if(!words.length)return true;
+  const hay=N([L(f.q),L(f.a),(f.s||[]).map(L).join(' '),L(f.k),L((M().cats||{})[f.c]),L(((M().screens||{})[f.c]||{}).t)].join(' '));return words.every(w=>hay.includes(w))});
+ const box=q('.mkh-list',FP);if(!hits.length){box.innerHTML=`<div class="mkh-none">${E(T('No answer matches that yet. Try other words, like the name of the screen or what you want to do.','مفيش إجابة بالكلام ده. جرّب كلمات تانية، زي اسم الشاشة أو اللي عايز تعمله.'))}</div>`;return}
+ const cats=catsOf(),groups=qs||fCat?[['',hits]]:cats.map(([c,n])=>[n,hits.filter(([f])=>f.c===c)]).concat([['',hits.filter(([f])=>!f.c)]]).filter(g=>g[1].length);
+ box.innerHTML=groups.map(([n,list])=>(n?`<div class="mkh-sub">${E(n)}</div>`:'')+list.map(([f,i])=>`<details class="mkh-q" data-i="${i}"${i===fOpen||(words.length&&hits.length<=2)?' open':''}><summary><span class="mkh-ic">${I.help}</span><span>${mark(L(f.q),raw)}</span><i class="mkh-ch">${I.down}</i></summary><div class="mkh-a">${f.a?`<p class="mkh-d">${L(f.a)}</p>`:''}${stepsHtml(f.s)}${f.tips?`<div class="mkh-sub">${E(T('Good to know','حاجات مفيدة'))}</div>${tipsHtml(f.tips)}`:''}</div></details>`).join('')).join('');
+ if(fOpen>=0){const d=q(`.mkh-q[data-i="${fOpen}"]`,box);if(d)setTimeout(()=>d.scrollIntoView({block:'start',behavior:'auto'}),30);fOpen=-1}}
+function chips(){const c=q('.mkh-chips',FP),cats=catsOf();c.innerHTML=`<button type="button" data-c=""${fCat?'':' class="on"'}>${E(T('All','الكل'))}</button>`+cats.map(([k,n])=>`<button type="button" data-c="${E(k)}"${fCat===k?' class="on"':''}>${E(n)}</button>`).join('');c.hidden=cats.length<2;
+ const on=q('button.on',c);if(on)setTimeout(()=>on.scrollIntoView({inline:'center',block:'nearest'}),30)}
+function openFaq(o){o=o||{};hookBack();
+ if(!FP){FP=D.createElement('div');FP.className='mkh-page';noTr(FP);FP.hidden=true;FP.setAttribute('role','dialog');FP.setAttribute('aria-modal','true');D.body.appendChild(FP);
+  FP.addEventListener('click',e=>{const b=e.target.closest('[data-mkh],[data-c]');if(!b)return;if(b.dataset.c!=null){fCat=b.dataset.c;haptic('tick');chips();faqList();FP.scrollTop=0;return}
+   const a=b.dataset.mkh;if(a==='close')F.close();else if(a==='clear'){const i=q('input',FP);i.value='';i.dispatchEvent(new Event('input'));i.focus()}});
+  FP.addEventListener('input',e=>{if(e.target.matches('input')){q('[data-mkh=clear]',FP).hidden=!e.target.value;faqList()}});
+  FP.addEventListener('toggle',e=>{if(e.target.open)haptic('tick')},true);
+  FP.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();F.close()}})}
+ const app=L(H.name)||D.title||'';
+ FP.setAttribute('aria-label',T('Questions and answers','الأسئلة والأجوبة'));
+ FP.innerHTML=`<div class="mkh-top"><div class="mkh-tr"><button type="button" class="mkh-x bk" data-mkh="close" aria-label="${E(T('Back','رجوع'))}">${I.back}</button><h1>FAQ<small>${E(T('How to do anything in ','إزاي تعمل أي حاجة في ')+app)}</small></h1></div>
+  <form class="mkh-srch" role="search" onsubmit="return false">${I.search}<input type="search" enterkeyhint="search" placeholder="${E(T('What do you want to do?','عايز تعمل إيه؟'))}" aria-label="${E(T('Search the questions','ابحث في الأسئلة'))}"><button type="button" class="mkh-x" data-mkh="clear" aria-label="${E(T('Clear','مسح'))}" hidden>${I.x}</button></form>
+  <div class="mkh-chips"></div></div><div class="mkh-list"></div>`;
+ fCat=o.cat&&(M().faq||[]).some(f=>f.c===o.cat)?o.cat:'';fOpen=o.open!=null?o.open:-1;if(fOpen>=0){const f=(M().faq||[])[fOpen];if(f)fCat=f.c||''}
+ chips();faqList();F.open()}
+const F={open(){FP.hidden=false;FP.scrollTop=0;D.body.style.overflow='hidden';if(!STACK.includes(F))STACK.push(F);
+  if(!RM.matches&&FP.animate){const x=getComputedStyle(R).direction==='rtl'?-44:44;FP.animate([{opacity:0,transform:`translateX(${x}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}},
+ close(){if(FP.hidden||F.closing)return;F.closing=true;const i=STACK.indexOf(F);if(i>=0)STACK.splice(i,1);const a=D.activeElement;if(a&&FP.contains(a))a.blur();
+  const done=()=>{FP.hidden=true;F.closing=false;if(!STACK.length)D.body.style.overflow=''};
+  if(RM.matches||!FP.animate)return done();const x=getComputedStyle(R).direction==='rtl'?-44:44;FP.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${x}px)`}],{duration:220,easing:'cubic-bezier(.4,0,.8,.4)'}).finished.then(done,done)}};
+
+/* ---------- FAQ button at the top of Settings ---------- */
+function setCard(){const st=H.settings;if(!st)return;const a=q(st.find);if(!a)return;const root=st.root?a.closest(st.root):a.parentElement;if(!root||q('.mkh-set',root))return;
+ const b=D.createElement('button');b.type='button';b.className='mkh-set';noTr(b);
+ b.innerHTML=`<span class="mkh-ic">${I.help}</span><span><b>FAQ</b><small>${E(T('Questions and answers: how to do anything in the app, step by step','أسئلة وأجوبة: إزاي تعمل أي حاجة في التطبيق خطوة بخطوة'))}</small></span><i class="mkh-go">${I.go}</i>`;
+ b.addEventListener('click',()=>{haptic('tap');openFaq({})});
+ const af=st.after&&q(st.after,root);if(af)af.after(b);else root.prepend(b)}
+let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;setCard();sync();if(!qb||!qb.isConnected||(hb&&!hb.isConnected))placeBtns()})}).observe(D.body,{childList:true,subtree:true});
+
+window.MKH={help:openHelp,faq:openFaq,sync};
+placeBtns();setCard();
+})();
+</script>
+<!-- mkhelp:end -->
 </body>
 </html>
