@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
 
         if (DriveSync.prefs(this).getBoolean("on", false)) DriveSync.schedule(this);
         GeoFence.register(this); // put the work-gate watch back if location was switched off and on
+        ActionReceiver.live = new java.lang.ref.WeakReference<>(this);
 
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
@@ -206,7 +207,13 @@ public class MainActivity extends Activity {
         if (web != null) {
             GeoFence.register(this);
             geoSend(geoStatus());
+            pokeActions();
         }
+    }
+
+    /** Asks the page to pick up clock actions pressed on a notification or the widget. */
+    void pokeActions() {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.onNativeActions&&window.onNativeActions()", null); });
     }
 
     /* ---------- Google Drive ---------- */
@@ -424,6 +431,13 @@ public class MainActivity extends Activity {
         public void setGeo(String json) {
             try { GeoFence.set(MainActivity.this, json); } catch (Exception ignored) { }
         }
+
+        /** Clock actions pressed outside the app, oldest first: [{k:'in'|'out'|'step'|'back', t}]. */
+        @JavascriptInterface
+        public String takeActions() { return ActionReceiver.take(MainActivity.this); }
+
+        @JavascriptInterface
+        public String gateLog() { return GeoFence.gateLog(MainActivity.this); }
 
         @JavascriptInterface
         public String geoStatus() { return MainActivity.this.geoStatus().toString(); }

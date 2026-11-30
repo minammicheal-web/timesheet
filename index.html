@@ -2646,7 +2646,7 @@ function planItems(){
       }else if(op.state==='stay'&&TIME.test(op.until||'')){
         const t=atTime(dt,op.until),pre=t-10*60000;
         if(pre>now)out.push({t:pre,id:'otprep-'+d,k:'remind',title:'Get ready to leave',text:'You planned to leave at '+op.until+' — about 10 minutes to go.'});
-        if(t>now)out.push({t:t,id:'otout-'+d,k:'remind',title:'Time to clock out',text:'You planned to leave now. Don\'t forget to clock out.'});
+        if(t>now)out.push({t:t,id:'otout-'+d,k:'remind',title:'Time to clock out',text:'You planned to leave now. Don\'t forget to clock out.',act:'out'});
       }
     }
     if(!s.remindOn||kind!=='workday')continue;
@@ -2654,10 +2654,10 @@ function planItems(){
     const sch=schedule(d);
     let tin=s.remindIn;
     if(rec&&rec.type==='halfAM')tin='12:45';
-    if(!(rec&&rec.in)){const t=atTime(dt,tin);if(t>now)out.push({t:t,id:'in-'+d,k:'remind',title:'Clock in',text:'Don\'t forget to clock in.'})}
+    if(!(rec&&rec.in)){const t=atTime(dt,tin);if(t>now)out.push({t:t,id:'in-'+d,k:'remind',title:'Clock in',text:'Don\'t forget to clock in.',act:'in'})}
     let tout=s.remindOut||sch.end;
     if(rec&&rec.type==='halfPM'&&!s.remindOut)tout='13:00';
-    if(!(rec&&rec.out)&&!(rec&&rec.otPlan)){const t=atTime(dt,tout);if(t>now)out.push({t:t,id:'out-'+d,k:'remind',title:'Clock out',text:'Don\'t forget to clock out.'})}
+    if(!(rec&&rec.out)&&!(rec&&rec.otPlan)){const t=atTime(dt,tout);if(t>now)out.push({t:t,id:'out-'+d,k:'remind',title:'Clock out',text:'Don\'t forget to clock out.',act:'out'})}
   }
   return out;
 }
@@ -2677,6 +2677,90 @@ function syncNative(){
     }catch(e){}
   },400);
 }
+/* ---- clock actions pressed on a notification or the widget ---- */
+function applyAction(a){
+  const dt=new Date(a.t),d=ymd(dt),t=hm(dt);let rec=S.days[d];
+  if(a.k==='in'){
+    if(rec&&rec.in)return '';
+    if(!rec)rec=S.days[d]=blank(d);
+    if(['annual','casual','sick','unpaid'].includes(rec.type))rec.type='work';
+    rec.in=t;rec.out='';return 'Clocked in at '+t;
+  }
+  if(!rec||!rec.in||rec.out)return '';
+  if(a.k==='out'){
+    const op=openPerm(rec);if(op)rec.perms.splice(rec.perms.indexOf(op),1);
+    rec.out=t;endBreak(rec,t);return 'Clocked out at '+t;
+  }
+  if(a.k==='step'){
+    if(openPerm(rec))return '';
+    endBreak(rec,t);if(!rec.perms)rec.perms=[];rec.perms.push({from:t,to:''});return 'Stepped out at '+t;
+  }
+  if(a.k==='back'){
+    const p=openPerm(rec);if(!p)return '';
+    p.to=t;if(tm(p.to)<=tm(p.from))rec.perms.splice(rec.perms.indexOf(p),1);return 'Back in at '+t;
+  }
+  return '';
+}
+function takeActions(){
+  if(!hasNative()||typeof window.Android.takeActions!=='function')return;
+  let list=[];try{list=JSON.parse(window.Android.takeActions())||[]}catch(e){}
+  if(!list.length)return;
+  const done=list.sort((a,b)=>a.t-b.t).map(applyAction).filter(Boolean);
+  save();
+  if(!$('#modal').classList.contains('show'))render();
+  if(done.length)toast(done[done.length-1]);
+}
+window.onNativeActions=function(){takeActions();setTimeout(gateCheck,600)};
+
+/* ---- forgotten clock in / out, offered from the times you passed the gate ---- */
+const GSK='ts.gateSkip';
+const gateSkips=()=>{try{return JSON.parse(localStorage.getItem(GSK))||[]}catch(e){return []}};
+function gateSuggest(){
+  if(!hasNative()||typeof window.Android.gateLog!=='function')return [];
+  let log={};try{log=JSON.parse(window.Android.gateLog())||{}}catch(e){}
+  const out=[],skip=gateSkips(),now=new Date(),today=todayStr(),nowM=now.getHours()*60+now.getMinutes();
+  Object.keys(log).sort().forEach(d=>{
+    if(d>today||d<ymd(new Date(now.getTime()-7*864e5)))return;
+    const e=(log[d].e||[]).filter(x=>TIME.test(x)).sort(),x=(log[d].x||[]).filter(x=>TIME.test(x)).sort(),rec=S.days[d];
+    if(!(rec&&rec.in)&&e.length){
+      const t=e[0];
+      if(d<today||nowM-tm(t)>=20){const k=d+'|in|'+t;if(!skip.includes(k))out.push({d:d,k:'in',t:t,key:k})}
+    }
+    if(rec&&rec.in&&!rec.out){
+      const left=x.filter(v=>tm(v)>tm(rec.in));
+      if(left.length){
+        const t=left[left.length-1],cameBack=e.some(v=>tm(v)>tm(t));
+        if(!cameBack&&(d<today||nowM-tm(t)>=20)){const k=d+'|out|'+t;if(!skip.includes(k))out.push({d:d,k:'out',t:t,key:k})}
+      }
+    }
+  });
+  return out;
+}
+let gateShown=false;
+function gateCheck(){
+  if($('#modal').classList.contains('show'))return;
+  const l=gateSuggest();if(!l.length)return;
+  gateShown=true;
+  let h='<h3>Forgot to clock '+(l.every(x=>x.k==='out')?'out':l.every(x=>x.k==='in')?'in':'in or out')+'?</h3><div class="muted small">From the times your phone passed the work gate:</div>';
+  l.forEach((x,i)=>{
+    h+='<div style="margin-top:14px"><b>'+esc(dayShort(x.d))+'</b><div class="muted small">'+(x.k==='in'?'You arrived at '+x.t+' but did not clock in':'You left at '+x.t+' but did not clock out')+'</div>'+
+      '<div class="btns" style="margin-top:8px"><button class="btn ghost" data-a="gateno" data-i="'+i+'">Ignore</button><button class="btn" data-a="gateuse" data-i="'+i+'">Clock '+(x.k==='in'?'in':'out')+' at '+x.t+'</button></div></div>';
+  });
+  h+='<div class="btns"><button class="btn ghost" data-a="close">Later</button></div>';
+  window._gate=l;openModal(h);
+}
+function gatePick(i,use){
+  const x=(window._gate||[])[+i];if(!x)return;
+  const sk=gateSkips();sk.push(x.key);try{localStorage.setItem(GSK,JSON.stringify(sk.slice(-200)))}catch(e){}
+  if(use){
+    let rec=S.days[x.d];
+    if(x.k==='in'){if(!rec)rec=S.days[x.d]=blank(x.d);if(['annual','casual','sick','unpaid'].includes(rec.type))rec.type='work';rec.in=x.t}
+    else if(rec&&rec.in&&!rec.out){const op=openPerm(rec);if(op)rec.perms.splice(rec.perms.indexOf(op),1);rec.out=x.t;endBreak(rec,x.t)}
+    save();toast((x.k==='in'?'Clock in ':'Clock out ')+x.t+' saved for '+dayShort(x.d));
+  }
+  closeModal();render();setTimeout(gateCheck,250);
+}
+
 /* ---- Google Drive backup (Android app) ---- */
 const hasDrive=()=>hasNative()&&typeof window.Android.driveStatus==='function';
 let driveSt=null,driveBusy='';
@@ -2736,7 +2820,7 @@ function geoDays(){
   for(let i=0;i<8;i++){
     const dt=new Date();dt.setHours(0,0,0,0);dt.setDate(dt.getDate()+i);
     const d=ymd(dt),rec=S.days[d];
-    out[d]={i:rec&&rec.in?1:0,o:rec&&rec.out?1:0,p:rec&&rec.in&&!rec.out&&openPerm(rec)?1:0};
+    out[d]={i:rec&&rec.in?1:0,o:rec&&rec.out?1:0,p:rec&&rec.in&&!rec.out&&openPerm(rec)?1:0,it:rec&&rec.in||'',ot:rec&&rec.out||''};
   }
   return out;
 }
@@ -2951,6 +3035,8 @@ document.addEventListener('click',ev=>{
     case 'msopen':{const box=t.closest('.ms');if(msBox===box)closeMs();else openMs(box);break}
     case 'mspick':{const box=msBox;if(!box)break;const sid=box.dataset.ms,v=t.dataset.v;closeMs();applySelect(sid,v);break}
     case 'geohere':geoHere();break;
+    case 'gateuse':gatePick(t.dataset.i,true);break;
+    case 'gateno':gatePick(t.dataset.i,false);break;
     case 'geobg':ev.preventDefault();geoAskBg();break;
     case 'geobgok':closeModal();try{window.Android.geoAskBackground()}catch(e){}break;
     case 'in':clockIn();break;
@@ -3084,6 +3170,7 @@ document.addEventListener('scroll',ev=>{const t=ev.target;if(t&&(t.id==='msmenu'
 /* Only the home screen refreshes on resume; redrawing other screens could swallow a file picked from the chooser. */
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)return;
+  takeActions();setTimeout(gateCheck,900);
   syncNative();
   if(view==='home'&&!$('#modal').classList.contains('show'))render();
   checkOt();
@@ -3133,8 +3220,10 @@ window.__app.go=go;window.__app.screens=()=>{const V=({home:vHome,log:vLog,leave
 
 
 
+takeActions();
 render();
 syncNative();
+setTimeout(gateCheck,1500);
 if(hasNative()&&Date.now()-S.holLast>7*864e5)setTimeout(()=>updateHolidays(true),2500); /* refresh official holidays about once a week */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

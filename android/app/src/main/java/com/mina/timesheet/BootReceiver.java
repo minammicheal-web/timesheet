@@ -10,5 +10,6 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         Reminders.scheduleNext(context);
         GeoFence.register(context);
+        Widget.updateAll(context);
     }
 }

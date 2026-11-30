@@ -61,6 +61,7 @@ final class GeoFence {
         p.edit().putString("key", key).putBoolean("bg", hasBackground(c))
                 .putString("days", days == null ? "{}" : days.toString()).apply();
         if (changed) register(c);
+        Widget.updateAll(c);
     }
 
     private static PendingIntent intent(Context c) {
@@ -100,6 +101,57 @@ final class GeoFence {
         }
     }
 
+    static String today() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+    static String nowHm(long t) { return new SimpleDateFormat("HH:mm", Locale.US).format(new Date(t)); }
+    static String dateOf(long t) { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(t)); }
+
+    /** Today's clock state as last known: {i,o,p,it,ot}. Never null. */
+    static synchronized JSONObject day(Context c, String date) {
+        try {
+            JSONObject d = new JSONObject(prefs(c).getString("days", "{}")).optJSONObject(date);
+            if (d != null) return d;
+        } catch (Exception ignored) { }
+        return new JSONObject();
+    }
+
+    /** Updates the known state right away after a clock action from a notification or the widget. */
+    static synchronized void mark(Context c, String date, String kind, String time) {
+        try {
+            JSONObject all = new JSONObject(prefs(c).getString("days", "{}"));
+            JSONObject d = all.optJSONObject(date);
+            if (d == null) d = new JSONObject();
+            if ("in".equals(kind)) d.put("i", 1).put("it", time).put("o", 0).put("p", 0);
+            else if ("out".equals(kind)) d.put("o", 1).put("ot", time).put("p", 0);
+            else if ("back".equals(kind)) d.put("p", 0);
+            else if ("step".equals(kind)) d.put("p", 1);
+            all.put(date, d);
+            prefs(c).edit().putString("days", all.toString()).apply();
+        } catch (Exception ignored) { }
+    }
+
+    /** Arrival and leaving times at the gate for the last two weeks: {"yyyy-MM-dd":{"e":["08:02"],"x":["17:41"]}}. */
+    static synchronized String gateLog(Context c) { return prefs(c).getString("gatelog", "{}"); }
+
+    private static void logPass(Context c, boolean enter, long t) {
+        try {
+            JSONObject all = new JSONObject(prefs(c).getString("gatelog", "{}"));
+            String d = dateOf(t);
+            JSONObject day = all.optJSONObject(d);
+            if (day == null) day = new JSONObject();
+            String k = enter ? "e" : "x";
+            org.json.JSONArray a = day.optJSONArray(k);
+            if (a == null) a = new org.json.JSONArray();
+            a.put(nowHm(t));
+            day.put(k, a);
+            all.put(d, day);
+            String cut = dateOf(t - 14L * 86400000L);
+            JSONObject keep = new JSONObject();
+            java.util.Iterator<String> it = all.keys();
+            while (it.hasNext()) { String key = it.next(); if (key.compareTo(cut) >= 0) keep.put(key, all.get(key)); }
+            prefs(c).edit().putString("gatelog", keep.toString()).apply();
+        } catch (Exception ignored) { }
+    }
+
     static synchronized void handle(Context c, Intent intent) {
         GeofencingEvent ev = GeofencingEvent.fromIntent(intent);
         if (ev == null || ev.hasError()) return;
@@ -109,7 +161,11 @@ final class GeoFence {
 
         SharedPreferences p = prefs(c);
         if (p.getString("key", "").isEmpty()) return;
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        long when = System.currentTimeMillis();
+        android.location.Location loc = ev.getTriggeringLocation();
+        if (loc != null && loc.getTime() > 0 && when - loc.getTime() < 15 * 60000L) when = loc.getTime(); // the moment you actually passed
+        logPass(c, enter, when);
+        String today = today();
         JSONObject day = null;
         try {
             day = new JSONObject(p.getString("days", "{}")).optJSONObject(today);
@@ -117,25 +173,26 @@ final class GeoFence {
         // No entry for today means the app was not opened for days: nothing was clocked yet.
         boolean in = day != null && day.optInt("i", 0) == 1, out = day != null && day.optInt("o", 0) == 1, away = day != null && day.optInt("p", 0) == 1;
 
-        String id, title, text;
+        String id, title, text, act;
         if (enter) {
             if (!in) { // any day, including weekends, holidays and leave days
-                id = "in"; title = "You are at work — clock in";
-                text = "You just reached the gate. Tap to open the app and clock in.";
+                id = "in"; act = "in"; title = "You are at work — clock in";
+                text = "You just reached the gate. Tap Clock in, or open the app.";
             } else if (in && !out && away) {
-                id = "back"; title = "Back at work — tap Back in";
-                text = "You stepped out earlier. Tap to open the app and record that you are back.";
+                id = "back"; act = "back"; title = "Back at work — tap Back in";
+                text = "You stepped out earlier. Tap Back in to record that you are back.";
             } else return;
         } else {
             if (!(in && !out && !away)) return;
-            id = "out"; title = "Leaving work — clock out";
-            text = "You just passed the gate. Tap to open the app and clock out (or Step out if you are coming back).";
+            id = "out"; act = "out"; title = "Leaving work — clock out";
+            text = "You just passed the gate. Tap Clock out — or Step out if you are coming back.";
         }
         long now = System.currentTimeMillis();
         if (now - p.getLong("last-" + id, 0) < COOLDOWN) return;
         p.edit().putLong("last-" + id, now).apply();
         try {
-            JSONObject n = new JSONObject().put("id", "geo-" + id + "-" + today).put("title", title).put("text", text);
+            JSONObject n = new JSONObject().put("id", "geo-" + id + "-" + today).put("title", title).put("text", text).put("act", act);
+            if ("out".equals(act)) n.put("act2", "step");
             Reminders.show(c, n, false);
         } catch (Exception ignored) { }
     }

@@ -24,6 +24,7 @@ import org.json.JSONObject;
 final class Reminders {
     static final String CH_REMIND = "remind";
     static final String CH_ALARM = "alarm";
+    static final String CH_STATUS = "status";
     private static final String PREFS = "reminders";
     private static final String KEY = "plan";
 
@@ -56,7 +57,7 @@ final class Reminders {
         return PendingIntent.getBroadcast(c, 4242, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static PendingIntent openApp(Context c) {
+    static PendingIntent openApp(Context c) {
         Intent i = new Intent(c, MainActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(c, 4243, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -116,7 +117,7 @@ final class Reminders {
         scheduleNext(c);
     }
 
-    private static void ensureChannels(Context c) {
+    static void ensureChannels(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
@@ -137,6 +138,36 @@ final class Reminders {
         al.setVibrationPattern(new long[]{0, 600, 400, 600, 400, 600});
         al.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(al);
+
+        NotificationChannel st = new NotificationChannel(CH_STATUS, "Clock in/out confirmations", NotificationManager.IMPORTANCE_LOW);
+        st.setDescription("Shows that a clock in or out from a notification or the widget was saved");
+        nm.createNotificationChannel(st);
+    }
+
+    static String actLabel(String k) {
+        if ("in".equals(k)) return "Clock in";
+        if ("out".equals(k)) return "Clock out";
+        if ("back".equals(k)) return "Back in";
+        if ("step".equals(k)) return "Step out";
+        return k;
+    }
+
+    static PendingIntent actionIntent(Context c, String k, int nid) {
+        Intent i = new Intent(c, ActionReceiver.class).putExtra("k", k).putExtra("nid", nid);
+        return PendingIntent.getBroadcast(c, (nid * 31 + k.hashCode()) & 0x7fffffff, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** A quiet note that the clock action was saved; it disappears after a minute. */
+    static void confirm(Context c, int nid, String text) {
+        try {
+            ensureChannels(c);
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_STATUS) : new Notification.Builder(c);
+            b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle(text).setContentIntent(openApp(c)).setAutoCancel(true);
+            if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(60000);
+            nm.notify(nid, b.build());
+        } catch (Exception ignored) { }
     }
 
     @SuppressWarnings("deprecation")
@@ -171,9 +202,16 @@ final class Reminders {
                 b.setPriority(Notification.PRIORITY_HIGH);
                 b.setDefaults(Notification.DEFAULT_ALL);
             }
+            int nid = o.optString("id", title).hashCode();
+            String act = o.optString("act", "");
+            if (!act.isEmpty() && !alarm) {
+                b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(act), actionIntent(c, act, nid)).build());
+                String act2 = o.optString("act2", "");
+                if (!act2.isEmpty()) b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(act2), actionIntent(c, act2, nid)).build());
+            }
             Notification n = b.build();
             if (alarm) n.flags |= Notification.FLAG_INSISTENT; // keep ringing until dismissed
-            nm.notify(o.optString("id", title).hashCode(), n);
+            nm.notify(nid, n);
         } catch (Exception ignored) {
             // notifications may be switched off by the user
         }
