@@ -2463,7 +2463,7 @@ function vSettings(){
     '<label class="chkline"><input type="checkbox" data-geo="on"'+(s.geoOn?' checked':'')+'> Remind me to clock in when I reach the work gate, and to clock out when I leave</label>'+
     '<div id="geoinfo">'+geoInfo()+'</div>'+
     gateRow(0)+gateRow(1)+
-    msel('geor','Distance from the gate',[['30','30 m'],['50','50 m'],['75','75 m'],['100','100 m'],['150','150 m'],['200','200 m'],['300','300 m'],['500','500 m']],String(s.geoR||50))+
+    msel('geor','Distance from the gate',[['5','5 m'],['10','10 m'],['20','20 m'],['30','30 m'],['50','50 m'],['75','75 m'],['100','100 m'],['150','150 m'],['200','200 m'],['300','300 m'],['500','500 m']],String(s.geoR||10))+
     '<div class="muted small" style="margin-top:6px">Stand at the entrance and tap “Where I am now”, or tap “Pick on map” to place the gate on a map. If your work has two gates, add the second one too — leaving from either one counts. The phone may take a minute or two to notice that you arrived or left. Arriving reminds you any day, weekends and holidays included, if you have not clocked in yet; leaving reminds you if you have not clocked out.</div></section>'+
     '<section class="card"><h3>Support</h3><div class="menu"><button data-m3fb><span class="ic">🎧</span>Customer support — report a problem or suggest an idea<span class="go">›</span></button></div></section>'+
     '<section class="card"><h3>Google Drive backup</h3><div id="driveinfo">'+driveInfo()+'</div></section>'+
@@ -3380,14 +3380,15 @@ function geoMap(g){
     '<div class="btns" style="padding:12px 12px 14px"><button class="btn ghost" data-a="geomyloc">My location</button><button class="btn ghost" data-a="geomapcancel">Cancel</button><button class="btn" data-a="geomapok">Use this spot</button></div>';
   ['touchstart','touchmove','touchend','pointerdown'].forEach(ev=>ov.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
   document.body.appendChild(ov);
+  ['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>window.addEventListener(ev,gmTouch,{capture:true,passive:false}));
   loadLeaflet(()=>{
     try{if(gmap)gmap.remove()}catch(e){}
     const el=$('#gmap');if(!el)return;
-    gmap=L.map(el,{tap:false}).setView(c||[30.0444,31.2357],c?18:12);
+    gmap=L.map(el,{tap:false,dragging:false,touchZoom:false,zoomSnap:0,zoomDelta:1}).setView(c||[30.0444,31.2357],c?19:12);
     const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
     const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
     osm.addTo(gmap);L.control.layers({'Map':osm,'Satellite':sat}).addTo(gmap);
-    const ring=L.circle(gmap.getCenter(),{radius:S.settings.geoR||50,color:'#1a56db',weight:2,fillOpacity:.08,interactive:false}).addTo(gmap);
+    const ring=L.circle(gmap.getCenter(),{radius:S.settings.geoR||10,color:'#1a56db',weight:2,fillOpacity:.08,interactive:false}).addTo(gmap);
     gmap.on('move zoom',()=>ring.setLatLng(gmap.getCenter()));
     gmap.invalidateSize();ring.setLatLng(gmap.getCenter());setTimeout(()=>{if(gmap){gmap.invalidateSize();ring.setLatLng(gmap.getCenter())}},300);
     if(!c&&hasGeo()&&(geoStatus()||{}).fine)geoMyLoc();
@@ -3398,7 +3399,35 @@ function geoMyLoc(){
   geoPendingMap=true;toast('Finding your location…');
   try{window.Android.geoHere()}catch(e){geoPendingMap=false;toast('Could not find your location')}
 }
+let gT=null;
+function gmTouch(e){
+  if(!gmap)return;
+  const tg=e.target&&e.target.closest?e.target:null,t=e.touches,dist=()=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  if(e.type==='touchstart'){
+    if(!tg||!tg.closest('#gmap')||tg.closest('.leaflet-control')){gT=null;return}
+    e.stopImmediatePropagation();
+    if(t.length>=2)gT={pinch:1,d:dist(),z:gmap.getZoom()};
+    else gT={x:t[0].clientX,y:t[0].clientY};
+    return;
+  }
+  if(!gT)return;
+  if(e.type==='touchmove'){
+    e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();
+    if(t.length>=2){
+      if(!gT.pinch){gT={pinch:1,d:dist(),z:gmap.getZoom()};return}
+      const z=Math.max(3,Math.min(19,gT.z+Math.log2(dist()/gT.d)));
+      gmap.setZoom(z,{animate:false});
+    }else if(!gT.pinch){
+      gmap.panBy([gT.x-t[0].clientX,gT.y-t[0].clientY],{animate:false});
+      gT.x=t[0].clientX;gT.y=t[0].clientY;
+    }
+    return;
+  }
+  e.stopImmediatePropagation();
+  if(t.length===0)gT=null;else if(t.length===1)gT={x:t[0].clientX,y:t[0].clientY};
+}
 function closeGeoMap(){
+  ['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>window.removeEventListener(ev,gmTouch,true));gT=null;
   try{if(gmap)gmap.remove()}catch(e){}gmap=null;
   const o=document.getElementById('gmapov');if(o)o.remove();
 }
@@ -3417,7 +3446,7 @@ function geoRemove2(){
 function geoSync(){
   if(!hasGeo())return;
   const s=S.settings,gs=gatesList(),on=!!(s.geoOn&&gs.length);
-  try{window.Android.setGeo(JSON.stringify({lang:s.lang==='ar'?'ar':'en',on:on,lat:s.geoLat,lng:s.geoLng,gates:gs,r:s.geoR||50,days:geoDays()}))}catch(e){}
+  try{window.Android.setGeo(JSON.stringify({lang:s.lang==='ar'?'ar':'en',on:on,lat:s.geoLat,lng:s.geoLng,gates:gs,r:s.geoR||10,days:geoDays()}))}catch(e){}
 }
 function geoInfo(){
   const s=S.settings;
@@ -3840,7 +3869,7 @@ takeActions();
 render();
 syncNative();
 setTimeout(gateCheck,1500);
-try{if(!S.settings.geoRm){S.settings.geoRm=1;if(!S.settings.geoR||S.settings.geoR===150)S.settings.geoR=50;save()}}catch(e){}
+try{if(S.settings.geoRm!==2){S.settings.geoRm=2;S.settings.geoR=10;save()}}catch(e){}
 if(hasNative()&&Date.now()-S.holLast>7*864e5)setTimeout(()=>updateHolidays(true),2500); /* refresh official holidays about once a week */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

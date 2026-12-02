@@ -55,7 +55,7 @@ final class GeoFence {
             return;
         }
         boolean on = o.optBoolean("on", false);
-        float r = (float) o.optDouble("r", 50);
+        float r = (float) o.optDouble("r", 10);
         // one circle per gate (a work place can have two); older pages send just lat/lng
         StringBuilder kb = new StringBuilder();
         org.json.JSONArray gs = o.optJSONArray("gates");
