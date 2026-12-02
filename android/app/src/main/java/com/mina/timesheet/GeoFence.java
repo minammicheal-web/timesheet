@@ -25,8 +25,11 @@ import org.json.JSONObject;
  */
 final class GeoFence {
     private static final String PREFS = "geo";
-    private static final String FENCE_ID = "work-gate";
+    private static final String FENCE_ID = "work-gate"; // work-gate-1, work-gate-2
     private static final long COOLDOWN = 20 * 60000L; // do not repeat the same reminder within 20 minutes
+    // The circle sits on the gate. Walking in from outside crosses it twice (enter, then exit on the
+    // company side), so an exit this soon after an arrival is you walking in, not leaving.
+    private static final long ARRIVAL_WINDOW = 30 * 60000L;
 
     private GeoFence() { }
 
@@ -52,11 +55,26 @@ final class GeoFence {
             return;
         }
         boolean on = o.optBoolean("on", false);
-        double lat = o.optDouble("lat", Double.NaN), lng = o.optDouble("lng", Double.NaN);
         float r = (float) o.optDouble("r", 150);
+        // one circle per gate (a work place can have two); older pages send just lat/lng
+        StringBuilder kb = new StringBuilder();
+        org.json.JSONArray gs = o.optJSONArray("gates");
+        if (gs != null) {
+            for (int i = 0; i < gs.length() && i < 2; i++) {
+                JSONObject g = gs.optJSONObject(i);
+                if (g == null) continue;
+                double la = g.optDouble("lat", Double.NaN), ln = g.optDouble("lng", Double.NaN);
+                if (Double.isNaN(la) || Double.isNaN(ln)) continue;
+                if (kb.length() > 0) kb.append(';');
+                kb.append(la).append(',').append(ln).append(',').append(r);
+            }
+        } else {
+            double la = o.optDouble("lat", Double.NaN), ln = o.optDouble("lng", Double.NaN);
+            if (!Double.isNaN(la) && !Double.isNaN(ln)) kb.append(la).append(',').append(ln).append(',').append(r);
+        }
         JSONObject days = o.optJSONObject("days");
         prefs(c).edit().putBoolean("ar", "ar".equals(o.optString("lang"))).apply();
-        String key = on && !Double.isNaN(lat) && !Double.isNaN(lng) ? lat + "," + lng + "," + r : "";
+        String key = on ? kb.toString() : "";
         SharedPreferences p = prefs(c);
         boolean changed = !key.equals(p.getString("key", "")) || p.getBoolean("bg", false) != hasBackground(c);
         p.edit().putString("key", key).putBoolean("bg", hasBackground(c))
@@ -79,24 +97,25 @@ final class GeoFence {
             GeofencingClient gc = LocationServices.getGeofencingClient(c);
             String key = prefs(c).getString("key", "");
             if (key.isEmpty() || !hasBackground(c)) {
-                gc.removeGeofences(Collections.singletonList(FENCE_ID));
+                gc.removeGeofences(intent(c));
                 return;
             }
-            String[] k = key.split(",");
-            double lat = Double.parseDouble(k[0]), lng = Double.parseDouble(k[1]);
-            float r = Float.parseFloat(k[2]);
-            Geofence f = new Geofence.Builder()
-                    .setRequestId(FENCE_ID)
-                    .setCircularRegion(lat, lng, r)
-                    .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                    .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT)
-                    .setNotificationResponsiveness(30000)
-                    .build();
-            GeofencingRequest req = new GeofencingRequest.Builder()
-                    .setInitialTrigger(0) // no reminder just for being there when the gate is saved
-                    .addGeofence(f)
-                    .build();
-            gc.addGeofences(req, intent(c));
+            gc.removeGeofences(intent(c)); // drop the old circles, then add the current ones
+            GeofencingRequest.Builder rb = new GeofencingRequest.Builder()
+                    .setInitialTrigger(0); // no reminder just for being there when the gate is saved
+            int n = 0;
+            for (String part : key.split(";")) {
+                String[] k = part.split(",");
+                if (k.length < 3) continue;
+                rb.addGeofence(new Geofence.Builder()
+                        .setRequestId(FENCE_ID + "-" + (++n))
+                        .setCircularRegion(Double.parseDouble(k[0]), Double.parseDouble(k[1]), Float.parseFloat(k[2]))
+                        .setExpirationDuration(Geofence.NEVER_EXPIRE)
+                        .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT)
+                        .setNotificationResponsiveness(30000)
+                        .build());
+            }
+            if (n > 0) gc.addGeofences(rb.build(), intent(c));
         } catch (Exception ignored) {
             // no Google Play services, or location is off: tried again next time the app opens
         }
@@ -179,6 +198,10 @@ final class GeoFence {
         } catch (Exception ignored) { }
         // No entry for today means the app was not opened for days: nothing was clocked yet.
         boolean in = day != null && day.optInt("i", 0) == 1, out = day != null && day.optInt("o", 0) == 1, away = day != null && day.optInt("p", 0) == 1;
+
+        long nowMs = System.currentTimeMillis();
+        if (enter && !in) p.edit().putLong("arrival", nowMs).apply(); // reached the gate and not clocked in: arriving
+        if (!enter && nowMs - p.getLong("arrival", 0) < ARRIVAL_WINDOW) return; // still walking in from the gate
 
         String id, title, text, act;
         if (enter) {
