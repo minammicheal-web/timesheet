@@ -2463,7 +2463,7 @@ function vSettings(){
     '<label class="chkline"><input type="checkbox" data-geo="on"'+(s.geoOn?' checked':'')+'> Remind me to clock in when I reach the work gate, and to clock out when I leave</label>'+
     '<div id="geoinfo">'+geoInfo()+'</div>'+
     gateRow(0)+gateRow(1)+
-    msel('geor','Distance from the gate',[['75','75 m'],['100','100 m'],['150','150 m'],['200','200 m'],['300','300 m'],['500','500 m']],String(s.geoR||150))+
+    msel('geor','Distance from the gate',[['30','30 m'],['50','50 m'],['75','75 m'],['100','100 m'],['150','150 m'],['200','200 m'],['300','300 m'],['500','500 m']],String(s.geoR||50))+
     '<div class="muted small" style="margin-top:6px">Stand at the entrance and tap “Where I am now”, or tap “Pick on map” to place the gate on a map. If your work has two gates, add the second one too — leaving from either one counts. The phone may take a minute or two to notice that you arrived or left. Arriving reminds you any day, weekends and holidays included, if you have not clocked in yet; leaving reminds you if you have not clocked out.</div></section>'+
     '<section class="card"><h3>Support</h3><div class="menu"><button data-m3fb><span class="ic">🎧</span>Customer support — report a problem or suggest an idea<span class="go">›</span></button></div></section>'+
     '<section class="card"><h3>Google Drive backup</h3><div id="driveinfo">'+driveInfo()+'</div></section>'+
@@ -3371,21 +3371,25 @@ function geoMap(g){
   geoPendingGate=g;
   const s=S.settings,k=g?'2':'';
   const c=s['geoLat'+k]!=null?[s['geoLat'+k],s['geoLng'+k]]:(s.geoLat!=null?[s.geoLat,s.geoLng]:null);
-  openModal('<h3>Gate '+(g+1)+' on the map</h3><div class="muted small">Drag the map so the pin sits on the gate. Use the layers button (top right) for satellite view.</div>'+
-    '<div id="gmapw" style="position:relative;height:55vh;margin-top:10px;border-radius:12px;overflow:hidden"><div id="gmap" style="height:100%"></div>'+
+  closeGeoMap();
+  const ov=document.createElement('div');ov.id='gmapov';
+  ov.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:var(--bg,#0b1220);color:var(--text,#fff);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+  ov.innerHTML='<div style="padding:14px 16px 10px"><h3 style="margin:0">Gate '+(g+1)+' on the map</h3><div class="muted small" style="margin-top:4px">Drag the map so the pin sits on the gate. Use the layers button (top right) for satellite view.</div></div>'+
+    '<div id="gmapw" style="position:relative;flex:1;min-height:0;margin:0 12px;border-radius:12px;overflow:hidden"><div id="gmap" style="position:absolute;inset:0;touch-action:none"></div>'+
     '<div style="pointer-events:none;position:absolute;left:50%;top:50%;z-index:1000;transform:translate(-50%,-100%);font-size:34px;line-height:1">📍</div></div>'+
-    '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="geomyloc">My location</button><button class="btn ghost" data-a="close">Cancel</button><button class="btn" data-a="geomapok">Use this spot</button></div>');
+    '<div class="btns" style="padding:12px 12px 14px"><button class="btn ghost" data-a="geomyloc">My location</button><button class="btn ghost" data-a="geomapcancel">Cancel</button><button class="btn" data-a="geomapok">Use this spot</button></div>';
+  ['touchstart','touchmove','touchend','pointerdown'].forEach(ev=>ov.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  document.body.appendChild(ov);
   loadLeaflet(()=>{
     try{if(gmap)gmap.remove()}catch(e){}
     const el=$('#gmap');if(!el)return;
-    ['touchstart','touchmove','touchend','pointerdown'].forEach(ev=>$('#gmapw').addEventListener(ev,e=>e.stopPropagation()));
-    gmap=L.map(el).setView(c||[30.0444,31.2357],c?18:12);
+    gmap=L.map(el,{tap:false}).setView(c||[30.0444,31.2357],c?18:12);
     const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
     const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
     osm.addTo(gmap);L.control.layers({'Map':osm,'Satellite':sat}).addTo(gmap);
-    const ring=L.circle(gmap.getCenter(),{radius:S.settings.geoR||150,color:'#1a56db',weight:2,fillOpacity:.08,interactive:false}).addTo(gmap);
-    gmap.on('move',()=>ring.setLatLng(gmap.getCenter()));
-    setTimeout(()=>gmap&&gmap.invalidateSize(),300);
+    const ring=L.circle(gmap.getCenter(),{radius:S.settings.geoR||50,color:'#1a56db',weight:2,fillOpacity:.08,interactive:false}).addTo(gmap);
+    gmap.on('move zoom',()=>ring.setLatLng(gmap.getCenter()));
+    gmap.invalidateSize();ring.setLatLng(gmap.getCenter());setTimeout(()=>{if(gmap){gmap.invalidateSize();ring.setLatLng(gmap.getCenter())}},300);
     if(!c&&hasGeo()&&(geoStatus()||{}).fine)geoMyLoc();
   });
 }
@@ -3394,12 +3398,15 @@ function geoMyLoc(){
   geoPendingMap=true;toast('Finding your location…');
   try{window.Android.geoHere()}catch(e){geoPendingMap=false;toast('Could not find your location')}
 }
+function closeGeoMap(){
+  try{if(gmap)gmap.remove()}catch(e){}gmap=null;
+  const o=document.getElementById('gmapov');if(o)o.remove();
+}
 function geoMapOk(){
   if(!gmap)return;
   const c=gmap.getCenter();
   setGate(geoPendingGate,c.lat,c.lng,0);
-  try{gmap.remove()}catch(e){}gmap=null;
-  closeModal();if(view==='settings')render();
+  closeGeoMap();if(view==='settings')render();
   toast('Work gate '+(geoPendingGate+1)+' saved');
   const st=geoStatus()||{};if(hasGeo()&&!st.bg)setTimeout(geoAskBg,700);
 }
@@ -3410,7 +3417,7 @@ function geoRemove2(){
 function geoSync(){
   if(!hasGeo())return;
   const s=S.settings,gs=gatesList(),on=!!(s.geoOn&&gs.length);
-  try{window.Android.setGeo(JSON.stringify({lang:s.lang==='ar'?'ar':'en',on:on,lat:s.geoLat,lng:s.geoLng,gates:gs,r:s.geoR||150,days:geoDays()}))}catch(e){}
+  try{window.Android.setGeo(JSON.stringify({lang:s.lang==='ar'?'ar':'en',on:on,lat:s.geoLat,lng:s.geoLng,gates:gs,r:s.geoR||50,days:geoDays()}))}catch(e){}
 }
 function geoInfo(){
   const s=S.settings;
@@ -3627,6 +3634,7 @@ document.addEventListener('click',ev=>{
     case 'geomap':geoMap(+t.dataset.g||0);break;
     case 'geomyloc':geoMyLoc();break;
     case 'geomapok':geoMapOk();break;
+    case 'geomapcancel':closeGeoMap();break;
     case 'georem':geoRemove2();break;
     case 'pdf':askReport('pdf');break;
     case 'repgo':{const o=readRepOpts(),k=t.dataset.k;closeModal();if(k==='pdf')printReport(o);else showExport('CSV – '+monthTitle(ui.month),reportCsv(ui.month,o),'attendance-'+ui.month+'.csv','text/csv');break}
@@ -3832,6 +3840,7 @@ takeActions();
 render();
 syncNative();
 setTimeout(gateCheck,1500);
+try{if(!S.settings.geoRm){S.settings.geoRm=1;if(!S.settings.geoR||S.settings.geoR===150)S.settings.geoR=50;save()}}catch(e){}
 if(hasNative()&&Date.now()-S.holLast>7*864e5)setTimeout(()=>updateHolidays(true),2500); /* refresh official holidays about once a week */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
