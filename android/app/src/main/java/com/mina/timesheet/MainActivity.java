@@ -388,6 +388,85 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* Uber invoices (PDF) attached to a day: kept in the app's private storage */
+        private File invFile(String id) {
+            if (id == null || !id.matches("[A-Za-z0-9_-]{1,64}")) return null;
+            File d = new File(getFilesDir(), "invoices");
+            d.mkdirs();
+            return new File(d, id);
+        }
+
+        private byte[] invBytes(String id) {
+            File f = invFile(id);
+            if (f == null || !f.exists()) return null;
+            try {
+                byte[] b = new byte[(int) f.length()];
+                try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                    int off = 0, n;
+                    while (off < b.length && (n = in.read(b, off, b.length - off)) > 0) off += n;
+                }
+                return b;
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean invPut(String id, String b64) {
+            File f = invFile(id);
+            if (f == null) return false;
+            try (FileOutputStream o = new FileOutputStream(f)) {
+                o.write(android.util.Base64.decode(b64, android.util.Base64.DEFAULT));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String invGet(String id) {
+            byte[] b = invBytes(id);
+            return b == null ? "" : android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP);
+        }
+
+        @JavascriptInterface
+        public void invDel(String id) {
+            File f = invFile(id);
+            if (f != null) f.delete();
+        }
+
+        @JavascriptInterface
+        public String invList() {
+            org.json.JSONArray a = new org.json.JSONArray();
+            File[] fs = new File(getFilesDir(), "invoices").listFiles();
+            if (fs != null) for (File f : fs) a.put(f.getName());
+            return a.toString();
+        }
+
+        /** Copies an invoice PDF to the phone's Downloads folder. Returns where it went, or "" on failure. */
+        @JavascriptInterface
+        public String invSave(String id, String name) {
+            byte[] b = invBytes(id);
+            if (b == null) return "";
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                    cv.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(b); }
+                    return "Downloads";
+                } else {
+                    File f = new File(getExternalFilesDir(null), name);
+                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(b); }
+                    return f.getParent();
+                }
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public void storeBackup(String json) {
             try { DriveSync.saveSnapshot(MainActivity.this, json); } catch (Exception ignored) { }
