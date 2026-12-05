@@ -23,6 +23,16 @@ public class ActionReceiver extends BroadcastReceiver {
         String k = intent.getStringExtra("k");
         int nid = intent.getIntExtra("nid", 0);
         if (k == null) return;
+        if ("astop".equals(k) || "asnz".equals(k)) { // buttons on a ringing alarm
+            NotificationManager nm0 = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm0 != null && nid != 0) nm0.cancel(nid);
+            if ("asnz".equals(k)) {
+                String title = intent.getStringExtra("title"), text = intent.getStringExtra("text");
+                Reminders.snooze(c, title == null ? "Alarm" : title, text == null ? "" : text, 10);
+                Reminders.confirm(c, 4261, GeoFence.t(c, "Snoozed — rings again in 10 minutes", "غفوة — هيرن تاني بعد ١٠ دقايق"));
+            }
+            return;
+        }
         long t = System.currentTimeMillis();
         String date = GeoFence.dateOf(t), time = GeoFence.nowHm(t);
         JSONObject d = GeoFence.day(c, date);

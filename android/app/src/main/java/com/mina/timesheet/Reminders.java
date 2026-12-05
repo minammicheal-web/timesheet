@@ -48,7 +48,27 @@ final class Reminders {
         } catch (Exception e) {
             return;
         }
+        try {
+            JSONArray in = new JSONArray(json), old = load(c);
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject o = old.optJSONObject(i);
+                if (o != null && o.optString("id", "").startsWith("snz-") && o.optLong("t", 0) > now) in.put(o);
+            }
+            json = in.toString();
+        } catch (Exception ignored) { }
         prefs(c).edit().putString(KEY, json).apply();
+        scheduleNext(c);
+    }
+
+    /** Rings the same alarm again in a few minutes. */
+    static synchronized void snooze(Context c, String title, String text, int minutes) {
+        try {
+            long t = System.currentTimeMillis() + minutes * 60000L;
+            JSONArray a = load(c);
+            a.put(new JSONObject().put("t", t).put("id", "snz-" + t).put("k", "alarm").put("title", title).put("text", text));
+            prefs(c).edit().putString(KEY, a.toString()).apply();
+        } catch (Exception ignored) { }
         scheduleNext(c);
     }
 
@@ -148,8 +168,8 @@ final class Reminders {
 
         Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
         if (sound == null) sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        NotificationChannel al = new NotificationChannel(CH_ALARM, "Work day alarms", NotificationManager.IMPORTANCE_HIGH);
-        al.setDescription("Wake-up alarms for planned work days");
+        NotificationChannel al = new NotificationChannel(CH_ALARM, GeoFence.t(c, "Alarms", "المنبهات"), NotificationManager.IMPORTANCE_HIGH);
+        al.setDescription(GeoFence.t(c, "Your alarms and wake-up alarms for planned work days", "منبهاتك ومنبه الصحيان لأيام الشغل المخططة"));
         AudioAttributes attrs = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -176,6 +196,11 @@ final class Reminders {
 
     static PendingIntent actionIntent(Context c, String k, int nid) {
         Intent i = new Intent(c, ActionReceiver.class).putExtra("k", k).putExtra("nid", nid);
+        return PendingIntent.getBroadcast(c, (nid * 31 + k.hashCode()) & 0x7fffffff, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static PendingIntent alarmAct(Context c, String k, int nid, String title, String text) {
+        Intent i = new Intent(c, ActionReceiver.class).putExtra("k", k).putExtra("nid", nid).putExtra("title", title).putExtra("text", text);
         return PendingIntent.getBroadcast(c, (nid * 31 + k.hashCode()) & 0x7fffffff, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -239,6 +264,10 @@ final class Reminders {
                 b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(c, act), actionIntent(c, act, nid)).build());
                 String act2 = o.optString("act2", "");
                 if (!act2.isEmpty()) b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, actLabel(c, act2), actionIntent(c, act2, nid)).build());
+            }
+            if (alarm) {
+                b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, GeoFence.t(c, "Stop", "إيقاف"), alarmAct(c, "astop", nid, title, text)).build());
+                b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, GeoFence.t(c, "Snooze 10 min", "غفوة ١٠ دقايق"), alarmAct(c, "asnz", nid, title, text)).build());
             }
             Notification n = b.build();
             if (alarm) n.flags |= Notification.FLAG_INSISTENT; // keep ringing until dismissed
