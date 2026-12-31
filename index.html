@@ -1566,6 +1566,7 @@ function hook(){bar=document.querySelector('.mk-appbar');if(bar&&ro)ro.observe(b
 <script>Object.assign(window.AR_DICT,{"🏢 Going to work": "🏢 رايح الشغل", "🏠 Going home": "🏠 مروّح", "A day off: set the trip to work and the trip home.": "يوم إجازة: حدد مشوار الشغل ومشوار الرجوع.", "How will you get home? (optional)": "هتروّح إزاي؟ (اختياري)", "to work": "للشغل", "home": "للبيت"});</script>
 <script>Object.assign(window.AR_DICT,{"Transport": "المواصلات", "🚌 Company transport": "🚌 مواصلات الشركة", "Company transport": "مواصلات الشركة", "🚕 Uber": "🚕 أوبر", "Optional — tap one if you know how you will get home.": "اختياري — اختار واحدة لو عارف هتروّح إزاي.", "This Uber trip is": "رحلة أوبر دي", "Work — company pays back": "شغل — الشركة هتردهالي", "Work — on my account": "شغل — على حسابي", "Personal": "شخصية", "The company already paid me back": "الشركة رجّعتلي الفلوس خلاص", "Fare (EGP)": "الأجرة (جنيه)", "Add it after the trip": "اكتبها بعد الرحلة", "Invoice (PDF)": "الفاتورة (PDF)", "📎 Attach Uber invoice (PDF)": "📎 ارفق فاتورة أوبر (PDF)", "View": "عرض", "Choose a PDF file": "اختار ملف PDF", "That PDF is too big (max 15 MB)": "ملف الـ PDF كبير (أقصى حد 15 ميجا)", "Could not attach the PDF": "مقدرتش أرفق الـ PDF", "Invoice attached — tap Save to keep it": "اترفقت الفاتورة — دوس حفظ عشان تتسجل", "Opening…": "بيفتح…", "This file is no longer on the phone.": "الملف ده مبقاش على الموبايل.", "Could not show this PDF here. Tap Download to open it in another app.": "مقدرتش أعرض الـ PDF هنا. دوس تنزيل وافتحه بتطبيق تاني.", "Could not save the PDF": "مقدرتش أحفظ الـ PDF", "This file is no longer on the phone": "الملف ده مبقاش على الموبايل", "Download not available": "التنزيل مش متاح", "Paid back by the company": "الشركة رجّعت الفلوس", "Not paid back yet": "لسه مترجعتش", "Undo": "تراجع", "Mark as paid back": "علّم إنها اترجعت", "No invoice yet — tap ✎ to attach the Uber PDF.": "مفيش فاتورة لسه — دوس ✎ وارفق PDF أوبر.", "No fare yet — tap ✎ to add it.": "مفيش أجرة لسه — دوس ✎ واكتبها.", "Uber to claim from the company": "أوبر مستحق من الشركة", "Uber paid back": "أوبر اترد", "Uber for work on my account": "أوبر شغل على حسابي", "Uber personal": "أوبر شخصي", "Uber trips": "رحلات أوبر", "Tap a trip to view or download its invoice.": "دوس على الرحلة عشان تعرض أو تنزّل الفاتورة.", "Marked as paid back": "اتعلّمت إنها اترجعت", "Marked as not paid back yet": "اتعلّمت إنها لسه مترجعتش", "Invoice": "الفاتورة", "Close": "إغلاق", "Download": "تنزيل"});</script>
 <script>Object.assign(window.AR_DICT||(window.AR_DICT={}),{"Gate 1":"البوابة 1","Gate 2 (optional)":"البوابة 2 (اختياري)","📍 Where I am now":"📍 مكاني دلوقتي","🗺️ Pick on map":"🗺️ اختار من الخريطة","Remove gate 2":"احذف البوابة 2","My location":"مكاني","Use this spot":"استخدم المكان ده","Gate 2 removed":"تم حذف البوابة 2","Could not load the map. Check your internet connection.":"مقدرتش أحمّل الخريطة. تأكد من الإنترنت.","Stand at the entrance and tap “Where I am now”, or tap “Pick on map” to place the gate on a map. If your work has two gates, add the second one too — leaving from either one counts.":"اقف عند المدخل ودوس «مكاني دلوقتي»، أو دوس «اختار من الخريطة» وحدد البوابة على الخريطة. لو شغلك فيه بوابتين ضيف التانية كمان — الخروج من أي واحدة بيتحسب."});</script>
+<script>Object.assign(window.AR_DICT,{"Company let us leave early":"الشركة مشّتنا بدري","Clock out stays the time you really left. The early time is not counted and nothing is taken from your permission.":"وقت الانصراف بيفضل الوقت اللي مشيت فيه فعلًا. الوقت البدري مش بيتحسب ومفيش حاجة بتتخصم من رصيد الإذن.","Company early release, not counted (# day)":"خروج بدري بقرار الشركة، مش محسوب (# يوم)","Company early release, not counted (# days)":"خروج بدري بقرار الشركة، مش محسوب (# أيام)","Company early release":"خروج بدري بقرار الشركة","Company early release %":"خروج بدري بقرار الشركة %","Company early release: % (not counted)":"خروج بدري بقرار الشركة: % (مش محسوب)"});</script>
 <script id="i18n">
 /* Arabic interface: every English text the app shows is looked up as a pattern (# = a number or time,
    @ = a month or day name) and replaced with its Arabic pattern. Text typed by you is left as it is. */
@@ -1719,7 +1720,7 @@ const graceMin=()=>Math.max(0,Math.round(+S.settings.grace||0));
 /* The core of all rules: one day record -> results */
 function calc(rec){
   const date=rec.date,kind=kindOf(date),sch=schedule(date),type=rec.type||'work';
-  const r={kind,sch,type,brk:0,brkN:0,lateRaw:0,late:0,earlyRaw:0,early:0,perm:0,tripMin:0,ot:0,otMin:0,credit:0,
+  const r={kind,sch,type,brk:0,brkN:0,lateRaw:0,late:0,earlyRaw:0,early:0,rel:0,perm:0,tripMin:0,ot:0,otMin:0,credit:0,
     leave:{annual:0,casual:0,sick:0,unpaid:0,half:0},incomplete:false,noOut:false};
   const perms=ranges(rec.perms),trips=ranges(rec.trips);
   r.perm=perms.reduce((a,x)=>a+x[1]-x[0],0);
@@ -1749,7 +1750,9 @@ function calc(rec){
   }
   if(hasOut){
     const b=tm(rec.out);
-    if(b<expE){r.earlyRaw=Math.max(0,expE-b-covered(cov,b,expE));r.early=r.earlyRaw<=graceMin()?0:Math.ceil(r.earlyRaw/30)*30}
+    if(b<expE){r.earlyRaw=Math.max(0,expE-b-covered(cov,b,expE));
+      if(rec.rel&&r.earlyRaw>graceMin()){r.rel=r.earlyRaw;r.earlyRaw=0} /* the company let everyone go early: not counted */
+      r.early=r.earlyRaw<=graceMin()?0:Math.ceil(r.earlyRaw/30)*30}
     else if(b>expE&&type==='work'){r.otMin=b-expE;r.ot=Math.floor(r.otMin/60)}
   }
   if(hasIn&&!hasOut)r.noOut=true;
@@ -1766,6 +1769,7 @@ function tags(rec,c){
   if(c.kind==='workday'&&c.type!=='work')t.push(['info',TYPE_LABEL[c.type]]);
   if(c.late)t.push(['bad','Late '+fm(c.late)]);
   if(c.early)t.push(['bad','Early '+fm(c.early)]);
+  if(c.rel)t.push(['info','Company early release '+fm(c.rel)]);
   if(c.perm)t.push(['info','Permission '+fm(c.perm)]);
   if(c.tripMin)t.push(['info','Trip '+fm(c.tripMin)]);
   if(c.brk)t.push(['mute','Breaks '+fm(c.brk)+(c.brkN>1?' ('+c.brkN+')':'')]);
@@ -1784,14 +1788,14 @@ function tags(rec,c){
 /* ================= statistics ================= */
 function monthStats(ym){
   const p=ym.split('-'),y=+p[0],m=+p[1]-1,n=new Date(y,m+1,0).getDate(),now=todayStr();
-  const st={late:0,early:0,perm:0,lateDays:0,earlyDays:0,otWork:0,otWeekend:0,otHoliday:0,credit:0,annual:0,casual:0,half:0,sick:0,unpaid:0,trips:0,balUsed:0,missing:[],rows:[]};
+  const st={late:0,early:0,rel:0,relDays:0,perm:0,lateDays:0,earlyDays:0,otWork:0,otWeekend:0,otHoliday:0,credit:0,annual:0,casual:0,half:0,sick:0,unpaid:0,trips:0,balUsed:0,missing:[],rows:[]};
   for(let i=1;i<=n;i++){
     const d=y+'-'+pad(m+1)+'-'+pad(i),rec=S.days[d],kind=kindOf(d);let c=null;
     if(rec){
       c=calc(rec);
       st.late+=c.late;st.early+=c.early;st.perm+=c.perm;st.trips+=c.tripMin;
       if(!rec.inBal)st.balUsed+=c.late+c.early+c.perm;
-      if(c.late)st.lateDays++;if(c.early)st.earlyDays++;
+      if(c.late)st.lateDays++;if(c.early)st.earlyDays++;if(c.rel){st.rel+=c.rel;st.relDays++}
       if(kind==='workday')st.otWork+=c.ot;else if(kind==='weekend')st.otWeekend+=c.ot;else st.otHoliday+=c.ot;
       st.credit+=c.credit;st.annual+=c.leave.annual;st.casual+=c.leave.casual;st.sick+=c.leave.sick;st.unpaid+=c.leave.unpaid;st.half+=c.leave.half;
     }else if(kind==='workday'&&d<now)st.missing.push(d);
@@ -2113,6 +2117,7 @@ function saveBulk(bal){
     const r={date:d,type:b.type,in:leave?'':(b.normal?sc.start:b.in),out:leave?'':(b.normal?sc.end:b.out),
       perms:keep?(ex.perms||[]):[],trips:keep?(ex.trips||[]):[],holidayMode:(ex&&ex.holidayMode)||'ot',note:b.note.trim()||(ex&&ex.note)||''};
     if(ex&&ex.alarm&&d>=now)r.alarm=ex.alarm;
+    if(keep&&ex.rel)r.rel=true;
     if(ex&&ex.otPlan)r.otPlan=ex.otPlan;
     if(ex&&ex.ride)r.ride=ex.ride;
     recs.push(r);
@@ -2250,6 +2255,7 @@ function vReport(){
     '<div class="line"><span>Late coming ('+st.lateDays+' day'+(st.lateDays===1?'':'s')+')</span><b>'+fm(st.late)+'</b></div>'+
     '<div class="line"><span>Early leaving ('+st.earlyDays+' day'+(st.earlyDays===1?'':'s')+')</span><b>'+fm(st.early)+'</b></div>'+
     '<div class="line"><span>Permissions taken</span><b>'+fm(st.perm)+'</b></div>'+
+    (st.relDays?'<div class="line"><span>Company early release, not counted ('+st.relDays+' day'+(st.relDays===1?'':'s')+')</span><b>'+fm(st.rel)+'</b></div>':'')+
     '<div class="line t"><span><b>Total against your '+fm(st.free)+'</b></span><b>'+fm(st.used)+'</b></div>'+
     '<div class="line"><span style="color:'+(st.deduct?'var(--danger-fg)':'inherit')+'">Salary deduction time</span><b style="color:'+(st.deduct?'var(--danger-fg)':'inherit')+'">'+fm(st.deduct)+'</b></div></section>'+
    '<section class="card"><h4>Overtime</h4>'+
@@ -2335,6 +2341,7 @@ function reportItems(ym,mode,o){
     const W=[],allow=rec.inBal?0:c.late+c.early+c.perm;cum+=allow;
     if(c.late)W.push('Late '+fm(c.late));
     if(c.early)W.push('Early leaving '+fm(c.early));
+    if(c.rel)W.push('Company early release '+fm(c.rel));
     ranges(rec.perms).forEach(x=>W.push('Permission '+m2t(x[0])+'–'+m2t(x[1])));
     ranges(rec.trips).forEach(x=>W.push('Business trip '+m2t(x[0])+'–'+m2t(x[1])));
     if(c.leave.half)W.push(TYPE_LABEL[c.type]);
@@ -2358,9 +2365,9 @@ function repSummary(ym,st,o){
     ['Monthly allowance',fm(st.free)],
     ['Late coming ('+st.lateDays+' day'+(st.lateDays===1?'':'s')+')',fm(st.late)],
     ['Early leaving ('+st.earlyDays+' day'+(st.earlyDays===1?'':'s')+')',fm(st.early)],
-    ['Permissions taken',fm(st.perm)],
+    ['Permissions taken',fm(st.perm)]].concat(st.relDays?[['Company early release, not counted ('+st.relDays+' day'+(st.relDays===1?'':'s')+')',fm(st.rel)]]:[],[
     ['Used',fm(st.used)],['Left',fm(st.left)],
-    ['Deduction time',fm(st.deduct),st.deduct?'bad':'']]]);
+    ['Deduction time',fm(st.deduct),st.deduct?'bad':'']])]);
   if(o.leave){
     const t=[['annual','Annual leave'],['casual','Casual leave'],['half','Half days'],['sick','Sick leave'],['unpaid','Unpaid leave']].filter(x=>st[x[0]]).map(x=>[x[1]+' this month',fd(st[x[0]])+' day'+(st[x[0]]===1?'':'s')]);
     if(!t.length)t.push(['Leave this month','None']);
@@ -2633,6 +2640,7 @@ function viewDay(date){
     }
     if(c.late)L.push(line('Late',fm(c.late),'var(--danger-fg)'));
     if(c.early)L.push(line('Early leaving',fm(c.early),'var(--danger-fg)'));
+    if(c.rel)L.push(line('Company early release',fm(c.rel)));
     if(c.ot)L.push(line('Overtime',c.ot+'h','var(--ok,#15803d)'));
     if(c.credit)L.push(line('Holiday credit','+1 leave day','var(--ok,#15803d)'));
     if(c.noOut&&date<todayStr())L.push(line('Clock out','Missing','var(--warn)'));
@@ -2671,6 +2679,7 @@ function openDay(date,opts){
 function clean(d){
   const r={date:d.date,type:d.type,in:d.in||'',out:d.out||'',perms:d.perms.filter(x=>x.from||x.to),trips:d.trips.filter(x=>x.from||x.to),breaks:(d.breaks||[]).filter(x=>x.from||x.to).map(x=>!x.to&&x.from?(x.t&&hm(new Date(x.t))===x.from?{from:x.from,to:'',t:x.t}:{from:x.from,to:'',t:new Date(d.date+'T'+x.from+':00').getTime()}):{from:x.from,to:x.to}),holidayMode:d.holidayMode||'ot',note:(d.note||'').trim()};
   if(d.date>=todayStr()&&TIME.test(d.alarm||''))r.alarm=d.alarm;
+  if(d.rel)r.rel=true;
   if(d.otPlan)r.otPlan=d.otPlan;
   {const rc=trClean(d.ride,d.date);if(rc)r.ride=rc}
   return r;
@@ -2744,6 +2753,7 @@ function renderDay(){
     if(workday&&d.type==='work'){const sc=schedule(d.date);
       h+='<label class="chkline" style="margin-top:12px"><input type="checkbox" id="d-normal"'+(d.in===sc.start&&d.out===sc.end?' checked':'')+'> <span>Normal workday ('+esc(sc.start)+' – '+esc(sc.end)+')</span></label>';}
     h+='<div class="two"><label>Clock in<input type="time" data-k="in" value="'+esc(d.in)+'"></label><label>Clock out<input type="time" data-k="out" value="'+esc(d.out)+'"></label></div>';
+    if(workday)h+='<label class="chkline" style="margin-top:14px"><input type="checkbox" id="d-rel"'+(d.rel?' checked':'')+'> <span>Company let us leave early</span></label><div class="muted small">Clock out stays the time you really left. The early time is not counted and nothing is taken from your permission.</div>';
     if(workday){h+=listBlock('perms','Left and came back (permission)')+'<div class="muted small">Went out in the middle of the day? Add it here, e.g. out 12:00 and back 1:30 PM. Keep clock in at the start and clock out at the end of the day.</div>'+listBlock('trips','Business trips')}
     h+=listBlock('breaks','Breaks')+'<div class="muted small">Breaks are kept for your record — they don\'t change late, early or overtime.</div>';
     if(kind==='holiday')h+=msel('d-hm','If you worked this holiday, count it as',sortOpts([['leave','+1 annual leave day'],['ot','Overtime']]),d.holidayMode==='leave'?'leave':'ot');
@@ -2769,6 +2779,7 @@ function previewDay(){
       if(draft.type==='halfAM'||draft.type==='halfPM')L.push('Half day — 0.5 annual day');
       L.push('Late: '+(c.late?fm(c.late)+' (actual '+fm(c.lateRaw)+')':(c.lateRaw?'none (within the '+graceMin()+'-minute grace)':'none')));
       L.push('Early leaving: '+(c.early?fm(c.early)+' (actual '+fm(c.earlyRaw)+')':(c.earlyRaw?'none (within the '+graceMin()+'-minute grace)':'none')));
+      if(c.rel)L.push('Company early release: '+fm(c.rel)+' (not counted)');
       if(c.perm)L.push('Permission: '+fm(c.perm));
       if(c.tripMin)L.push('Business trip: '+fm(c.tripMin));
       if(c.brk)L.push('Breaks: '+fm(c.brk)+(c.brkN>1?' ('+c.brkN+' breaks)':''));
@@ -2838,7 +2849,7 @@ function saveDay(bal){
         if(!TIME.test(x.from)||!TIME.test(x.to)||tm(x.to)<=tm(x.from)){toast('Check the '+({perms:'permission',trips:'trip',breaks:'break'})[k]+' times');return}
       }
     }
-    if(kind!=='workday'){d.type='work';d.perms=[];d.trips=[]}
+    if(kind!=='workday'){d.type='work';d.perms=[];d.trips=[];delete d.rel}
   }
   if(balFlag([d],bal)==='ask')return;
   if(draft._orig!==d.date)delete S.days[draft._orig];
@@ -2885,10 +2896,10 @@ function savePer(id){
 /* ================= export / backup ================= */
 const csvCell=v=>{v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function toCsv(dates){
-  const rows=[['Date','Day','Type','Clock in','Clock out','Late (min)','Early (min)','Permission (min)','Trip (min)','Breaks (min)','Overtime (h)','Holiday credit','Note']];
+  const rows=[['Date','Day','Type','Clock in','Clock out','Late (min)','Early (min)','Permission (min)','Trip (min)','Breaks (min)','Overtime (h)','Holiday credit','Note','Company early release (min)']];
   dates.sort().forEach(d=>{
     const rec=S.days[d],c=calc(rec);
-    rows.push([d,c.kind,c.kind==='workday'?TYPE_LABEL[c.type]:'Work',rec.in,rec.out,c.late,c.early,c.perm,c.tripMin,c.brk,c.ot,c.credit,rec.note||'']);
+    rows.push([d,c.kind,c.kind==='workday'?TYPE_LABEL[c.type]:'Work',rec.in,rec.out,c.late,c.early,c.perm,c.tripMin,c.brk,c.ot,c.credit,rec.note||'',c.rel]);
   });
   return rows.map(r=>r.map(csvCell).join(',')).join('\n');
 }
@@ -4070,6 +4081,7 @@ document.addEventListener('input',ev=>{
     if(i)i.value=draft.in;if(o)o.value=draft.out;
     previewDay();return;
   }
+  if(t.id==='d-rel'){draft.rel=t.checked;previewDay();return}
   if(t.dataset.pre)delete t.dataset.pre;
   if(t.dataset.k){draft[t.dataset.k]=t.value;if(t.dataset.k==='alarm')draft._alarmTouched=true;
     if(t.dataset.k==='in'||t.dataset.k==='out'){const cb=$('#d-normal'),sc=schedule(draft.date);if(cb)cb.checked=draft.in===sc.start&&draft.out===sc.end}}
@@ -4393,6 +4405,8 @@ faq:[
  {c:'home',q:{en:'How do I record a break?',ar:'أسجّل البريك إزاي؟'},k:'break استراحة بريك',
   s:[{en:'While clocked in, tap <b>☕ Start break</b> on Home.',ar:'وإنت مسجّل حضور، دوس <b>☕ Start break</b> في الرئيسية.'},{en:'When you are back, tap <b>End break</b>.',ar:'لما ترجع دوس <b>End break</b>.'}],
   tips:[{en:'Breaks do not change late, early or overtime. You can get a reminder to end the break: Settings › Remind me to end my break.',ar:'البريك مش بيغيّر التأخير ولا الانصراف بدري ولا الأوفر تايم. تقدر تخلي التطبيق يفكرك تنهي البريك: الإعدادات › Remind me to end my break.'}]},
+ {c:'home',q:{en:'The company let us go home early. How do I record it?',ar:'الشركة مشّتنا بدري، أسجّلها إزاي؟'},k:'early release company بدري الشركة انصراف',
+  s:[{en:'Tap <b>Clock out</b> when you leave, as usual.',ar:'دوس <b>Clock out</b> وإنت ماشي زي العادي.'},{en:'Tap <b>Edit today</b> on Home. For another day, open <b>Log</b>, tap the day, then tap the pencil.',ar:'دوس <b>Edit today</b> في الرئيسية. لو يوم تاني، افتح <b>السجل</b> ودوس على اليوم وبعدين على القلم.'},{en:'Turn on <b>Company let us leave early</b>, then tap <b>Save</b>. The early time is not counted.',ar:'شغّل <b>الشركة مشّتنا بدري</b> ودوس <b>Save</b>. الوقت البدري مش هيتحسب.'}]},
  {c:'perm',q:{en:'How do I record a permission (leaving and coming back)?',ar:'أسجّل إذن (خرجت ورجعت) إزاي؟'},k:'permission إذن خروج step out',
   s:[{en:'When you leave, tap <b>Step out</b> on Home.',ar:'وإنت خارج، دوس <b>Step out</b> في الرئيسية.'},{en:'When you come back, tap <b>Back in</b>.',ar:'لما ترجع، دوس <b>Back in</b>.'},{en:'Forgot? Open the day, and under <b>Left and came back (permission)</b> add the from and to times.',ar:'نسيت؟ افتح اليوم، وتحت <b>Left and came back (permission)</b> ضيف ميعاد الخروج والرجوع.'}]},
  {c:'perm',q:{en:'How do I record a business trip?',ar:'أسجّل مأمورية إزاي؟'},k:'trip mission مأمورية',
